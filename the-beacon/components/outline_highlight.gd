@@ -15,10 +15,9 @@ const MASK_MATERIAL: Material = preload("res://components/highlight_mask.tres")
 ## sólidas (facho, vidro): fora do alvo.
 @export var target: Node
 
-# Cópias das malhas do alvo, filhas de cada uma para seguirem seus movimentos; criadas na primeira
-# vez que o foco acende e só alternam a visibilidade depois.
+# Cópias das malhas do alvo, filhas de cada uma para seguirem seus movimentos; criadas quando o foco
+# acende e só alternam a visibilidade depois.
 var _copies: Array[MeshInstance3D] = []
-var _copies_built: bool = false
 
 
 ## Liga ao interativo, começando sem contorno.
@@ -31,7 +30,7 @@ func _ready() -> void:
 
 ## Mostra ou esconde o contorno do alvo.
 func _apply(on: bool) -> void:
-	if on and not _copies_built:
+	if on and _copies.is_empty():
 		_build_copies()
 	for copy: MeshInstance3D in _copies:
 		copy.visible = on
@@ -42,9 +41,9 @@ func _apply(on: bool) -> void:
 
 
 ## Cria uma cópia de máscara para cada malha do alvo: as `MeshInstance3D` e as formas CSG raiz,
-## que viram uma malha pronta. Malha sem geometria é ignorada.
+## que viram uma malha pronta. Malha sem geometria é ignorada; uma forma CSG ainda sem malha (o
+## primeiro quadro depois de entrar na cena) deixa a lista vazia, e o próximo foco tenta de novo.
 func _build_copies() -> void:
-	_copies_built = true
 	var sources: Array[Node] = [target]
 	sources.append_array(target.find_children("*", "GeometryInstance3D", true, false))
 	for source: Node in sources:
@@ -53,7 +52,7 @@ func _build_copies() -> void:
 			mesh = (source as MeshInstance3D).mesh
 		elif source is CSGShape3D and (source as CSGShape3D).is_root_shape():
 			mesh = (source as CSGShape3D).bake_static_mesh()
-		if mesh != null:
+		if mesh != null and mesh.get_surface_count() > 0:
 			_add_copy(source, mesh)
 
 
