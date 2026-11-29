@@ -113,8 +113,9 @@ Menus usam as ações `ui_*` padrão do Godot (só interface, nunca gameplay), q
 ## Camadas de render
 1 — `default` — tudo
 2 — `fog_near_ring` — anel de nevoeiro em volta do farol / fora do `cull_mask` das câmeras do mar e da câmera do jogador
-3 — `player_view_body` — cópia do corpo do jogador sem a cabeça / só a câmera do jogador a vê (as câmeras de segurança a deixam de fora)
+3 — `player_view_body` — cópia do corpo do jogador sem a cabeça e o quad do contorno de destaque / só a câmera do jogador a vê (as câmeras de segurança a deixam de fora)
 4 — `world_view_body` — cópia inteira do corpo do jogador (projeta a sombra) / todas as câmeras a veem, menos a do jogador
+5 — `highlight_mask` — cópias das malhas do objeto em foco, para a máscara do contorno de destaque / só a câmera da máscara (`HighlightRenderer`) a vê; fora do `cull_mask` de todas as outras
 
 ## Áudio
 Buses em `default_bus_layout.tres`: `Master` → `Music`, `SFX`. Sons placeholder (tons sintéticos) em `assets/audio/placeholder/`, gerados por `tools/generate_placeholder_audio.gd` (rodar com `godot --headless --path . --script res://tools/generate_placeholder_audio.gd`). Sons em loop usam `components/looping_sound.gd`.

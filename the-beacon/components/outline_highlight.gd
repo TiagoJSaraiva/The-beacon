@@ -1,10 +1,12 @@
 class_name OutlineHighlight
 extends Node
 ## Contorno de destaque do objeto em foco (GDD 1.2.21): enquanto o `Interactable` está em foco, a
-## mesma condição em que a HUD mostra a tecla de interagir, coloca o material de contorno por
-## cima das malhas do alvo. Não conhece o dono do objeto: só escuta o sinal do interativo.
+## mesma condição em que a HUD mostra a tecla de interagir, liga cópias das malhas do alvo na
+## camada `highlight_mask`, que só a câmera da máscara enxerga, e entra no grupo
+## `highlight_active`. O `HighlightRenderer` do jogador traça o contorno a partir delas. Não conhece
+## o dono do objeto: só escuta o sinal do interativo.
 
-const OUTLINE_MATERIAL: Material = preload("res://components/outline_overlay.tres")
+const MASK_MATERIAL: Material = preload("res://components/highlight_mask.tres")
 
 ## Interativo cujo foco acende o contorno.
 @export var interactable: Interactable
@@ -13,26 +15,58 @@ const OUTLINE_MATERIAL: Material = preload("res://components/outline_overlay.tre
 ## sólidas (facho, vidro): fora do alvo.
 @export var target: Node
 
-var _meshes: Array[GeometryInstance3D] = []
+# Cópias das malhas do alvo, filhas de cada uma para seguirem seus movimentos; criadas na primeira
+# vez que o foco acende e só alternam a visibilidade depois.
+var _copies: Array[MeshInstance3D] = []
+var _copies_built: bool = false
 
 
-## Guarda as malhas do alvo e liga ao interativo, começando sem contorno.
+## Liga ao interativo, começando sem contorno.
 func _ready() -> void:
 	if interactable == null or target == null:
 		push_warning("%s: OutlineHighlight sem Interactable ou sem alvo." % get_path())
 		return
-	var root := target as GeometryInstance3D
-	if root != null:
-		_meshes.append(root)
-	for node: Node in target.find_children("*", "GeometryInstance3D", true, false):
-		_meshes.append(node as GeometryInstance3D)
 	interactable.focus_changed.connect(_on_interactable_focus_changed)
 
 
-## Põe o material de contorno nas malhas do alvo quando `on`, e o tira quando não.
+## Mostra ou esconde o contorno do alvo.
 func _apply(on: bool) -> void:
-	for mesh: GeometryInstance3D in _meshes:
-		mesh.material_overlay = OUTLINE_MATERIAL if on else null
+	if on and not _copies_built:
+		_build_copies()
+	for copy: MeshInstance3D in _copies:
+		copy.visible = on
+	if on:
+		add_to_group(HighlightRules.ACTIVE_GROUP)
+	else:
+		remove_from_group(HighlightRules.ACTIVE_GROUP)
+
+
+## Cria uma cópia de máscara para cada malha do alvo: as `MeshInstance3D` e as formas CSG raiz,
+## que viram uma malha pronta. Malha sem geometria é ignorada.
+func _build_copies() -> void:
+	_copies_built = true
+	var sources: Array[Node] = [target]
+	sources.append_array(target.find_children("*", "GeometryInstance3D", true, false))
+	for source: Node in sources:
+		var mesh: Mesh = null
+		if source is MeshInstance3D:
+			mesh = (source as MeshInstance3D).mesh
+		elif source is CSGShape3D and (source as CSGShape3D).is_root_shape():
+			mesh = (source as CSGShape3D).bake_static_mesh()
+		if mesh != null:
+			_add_copy(source, mesh)
+
+
+## Põe em `source` uma cópia de `mesh` visível só na câmera da máscara, escondida até o foco.
+func _add_copy(source: Node, mesh: Mesh) -> void:
+	var copy := MeshInstance3D.new()
+	copy.mesh = mesh
+	copy.layers = HighlightRules.MASK_LAYER
+	copy.material_override = MASK_MATERIAL
+	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	copy.visible = false
+	source.add_child(copy)
+	_copies.append(copy)
 
 
 ## Acompanha o foco do interativo.

@@ -39,13 +39,28 @@ func test_outline_follows_focus() -> void:
 	outline.interactable = target
 	outline.target = mesh
 	runner.scene().add_child(outline)
-	assert_object(mesh.material_overlay).is_null()
+	assert_bool(outline.is_in_group(HighlightRules.ACTIVE_GROUP)).is_false()
 	monitor_signals(ray)
 
 	await assert_signal(ray).wait_until(5000).is_emitted("focus_changed", [true])
-	assert_object(mesh.material_overlay).is_not_null()
+	# Em foco: uma cópia da malha na camada da máscara, visível, e o nó no grupo ativo.
+	assert_bool(outline.is_in_group(HighlightRules.ACTIVE_GROUP)).is_true()
+	var copy: MeshInstance3D = _mask_copy_of(mesh)
+	assert_object(copy).is_not_null()
+	assert_int(copy.layers).is_equal(HighlightRules.MASK_LAYER)
+	assert_bool(copy.visible).is_true()
 
 	# Um alvo que deixa de poder ser usado sai de foco e perde o contorno.
 	target.enabled = false
 	await assert_signal(ray).wait_until(5000).is_emitted("focus_changed", [false])
-	assert_object(mesh.material_overlay).is_null()
+	assert_bool(outline.is_in_group(HighlightRules.ACTIVE_GROUP)).is_false()
+	assert_bool(copy.visible).is_false()
+
+
+# Devolve a cópia de máscara que o `OutlineHighlight` pôs na malha, ou null se não houver.
+func _mask_copy_of(mesh: MeshInstance3D) -> MeshInstance3D:
+	for child: Node in mesh.get_children():
+		var copy := child as MeshInstance3D
+		if copy != null and copy.layers == HighlightRules.MASK_LAYER:
+			return copy
+	return null
