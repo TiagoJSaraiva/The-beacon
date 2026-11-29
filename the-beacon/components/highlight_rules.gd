@@ -1,10 +1,16 @@
 class_name HighlightRules
 extends RefCounted
-## Regras do contorno de destaque em espaço de tela (regra pura): a largura do traço em pixels e o
-## tamanho da imagem em que a máscara do objeto é desenhada.
+## Regras e constantes do contorno de destaque em espaço de tela: a largura do traço em pixels, o
+## tamanho da imagem em que a máscara do objeto é desenhada, e a camada de render e o grupo que
+## ligam o `OutlineHighlight` ao `HighlightRenderer`.
 
 ## Altura de referência, em pixels, da largura configurada do traço.
 const REFERENCE_HEIGHT := 1080.0
+## Camada de render (a 5, `highlight_mask`) das cópias que só a câmera da máscara enxerga.
+const MASK_LAYER := 1 << 4
+## Grupo dos `OutlineHighlight` com o objeto em foco; o `HighlightRenderer` só trabalha com ele
+## cheio.
+const ACTIVE_GROUP := &"highlight_active"
 
 
 ## Devolve a largura do traço em pixels do buffer 3D de altura `buffer_height`. A largura de

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://components/highlight_renderer.gd" id="1_script"]
+[ext_resource type="Shader" path="res://components/highlight_composite.gdshader" id="2_composite"]
+
+[sub_resource type="Environment" id="Environment_mask"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_composite"]
+shader = ExtResource("2_composite")
+
+[sub_resource type="QuadMesh" id="QuadMesh_screen"]
+size = Vector2(2, 2)
+
+[node name="HighlightRenderer" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Mask" type="SubViewport" parent="."]
+unique_name_in_owner = true
+use_hdr_2d = true
+msaa_3d = 2
+render_target_update_mode = 0
+
+[node name="MaskCamera" type="Camera3D" parent="Mask"]
+unique_name_in_owner = true
+environment = SubResource("Environment_mask")
+current = true
+
+[node name="Quad" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+layers = 4
+material_override = SubResource("ShaderMaterial_composite")
+extra_cull_margin = 16384.0
+cast_shadow = 0
+mesh = SubResource("QuadMesh_screen")
