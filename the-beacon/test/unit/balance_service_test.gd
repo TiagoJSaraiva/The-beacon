@@ -127,6 +127,8 @@ func test_local_text_is_json_with_one_table_row_per_line() -> void:
 
 	assert_bool(JSON.parse_string(text) is Dictionary).is_true()
 	assert_dict(JSON.parse_string(text)["easy"]["rows"]).is_equal(entries["easy"]["rows"])
+	assert_str(JSON.parse_string(text)[_service.LOCAL_NOTICE_KEY]).is_equal(_service.LOCAL_NOTICE)
+	assert_int(text.find(_service.LOCAL_NOTICE_KEY)).is_less(text.find('"easy"'))
 	assert_int(text.find('"easy"')).is_less(text.find('"medium"'))
 	assert_str(text).contains('"a.c": [true, false]')
 

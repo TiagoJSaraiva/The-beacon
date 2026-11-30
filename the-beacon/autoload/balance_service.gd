@@ -9,6 +9,12 @@ extends Node
 
 const PROJECT_DIR := "res://config/balance"
 const LOCAL_FILE_NAME := "balance_debug.json"
+## Chave do aviso no topo da cópia local (JSON não tem comentário); a leitura a ignora.
+const LOCAL_NOTICE_KEY := "_aviso"
+const LOCAL_NOTICE := (
+	"Somente leitura: o jogo grava este arquivo. Para mudar valores, use a aba Tabela do painel"
+	+ " de debug (Y) e clique em Salvar; editar à mão pode quebrar a tabela sem aviso."
+)
 
 ## Pasta das tabelas do projeto e arquivo da cópia local; os testes trocam por temporários.
 var project_dir: String = PROJECT_DIR
@@ -108,11 +114,16 @@ func project_path(difficulty_id: StringName) -> String:
 	return project_dir.path_join("%s.json" % difficulty_id)
 
 
-## Devolve o texto da cópia local com as tabelas dadas pela dificuldade, em ordem alfabética, e
-## uma linha da tabela por linha de texto, como no projeto.
+## Devolve o texto da cópia local: o aviso de somente leitura e as tabelas dadas pela
+## dificuldade, em ordem alfabética, com uma linha da tabela por linha de texto, como no projeto.
+## Entradas que não são tabela ficam de fora.
 static func local_text(entries: Dictionary) -> String:
-	var blocks := PackedStringArray()
-	var ids: Array = entries.keys()
+	var blocks := PackedStringArray(
+		['	"%s": %s' % [LOCAL_NOTICE_KEY, JSON.stringify(LOCAL_NOTICE)]]
+	)
+	var ids: Array = entries.keys().filter(
+		func(id: Variant) -> bool: return entries[id] is Dictionary
+	)
 	ids.sort()
 	for id: Variant in ids:
 		var data: Dictionary = entries[id]
@@ -140,11 +151,13 @@ func _warn_unknown(warnings: PackedStringArray, path: String) -> void:
 		push_warning("%s: %s" % [path, warning])
 
 
-## Devolve as tabelas da cópia local pela dificuldade, ou vazio sem arquivo.
+## Devolve as tabelas da cópia local pela dificuldade, sem o aviso, ou vazio sem arquivo.
 func _read_local() -> Dictionary:
 	if not FileAccess.file_exists(local_file):
 		return {}
-	return _read_json(local_file)
+	var entries: Dictionary = _read_json(local_file)
+	entries.erase(LOCAL_NOTICE_KEY)
+	return entries
 
 
 ## Grava o texto no arquivo, criando a pasta se faltar, e devolve o erro da gravação.

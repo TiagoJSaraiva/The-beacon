@@ -81,6 +81,9 @@ Observações:
 -----------------------------------------------
 É onde fica a tabela de balanceamento por noite (painel Y, aba "Tabela"), com
 uma parte para cada dificuldade. O build já vem com os valores padrão.
+  - SOMENTE LEITURA: não edite este arquivo à mão. Mude os valores na aba
+    "Tabela" do jogo e clique em "Salvar". Um erro de digitação aqui pode
+    fazer o jogo voltar aos valores padrão sem avisar.
   - "Salvar" na aba grava a dificuldade mostrada neste arquivo; ao reabrir o
     jogo desta pasta, ela volta como foi salva.
   - "Apagar cópia local" tira a dificuldade mostrada do arquivo e volta aos

@@ -8,7 +8,7 @@ No executável de debug exportado, "Salvar" da aba Tabela gravava a cópia local
 
 ## Decisão
 - Os arquivos que o modo debug lê ou grava ficam na pasta do executável e valem só para ele: cada pasta de build tem os seus, e um build novo começa só com os valores do projeto.
-- A cópia local da tabela de balanceamento é um arquivo único, `balance_debug.json`, ao lado do executável, com uma entrada por dificuldade (`{"easy": {"version", "nights", "rows"}, ...}`) e uma linha da tabela por linha de texto. "Salvar" troca só a entrada da dificuldade mostrada; "Apagar cópia local" tira só ela e apaga o arquivo quando ele fica vazio. Uma dificuldade sem entrada usa a tabela do projeto.
+- A cópia local da tabela de balanceamento é um arquivo único, `balance_debug.json`, ao lado do executável, com uma entrada por dificuldade (`{"easy": {"version", "nights", "rows"}, ...}`) e uma linha da tabela por linha de texto. O tester não edita o arquivo à mão: a chave `_aviso` no topo (JSON não tem comentário) diz que ele é só leitura e manda usar a aba Tabela; o jogo a ignora ao ler e a reescreve ao salvar. "Salvar" troca só a entrada da dificuldade mostrada; "Apagar cópia local" tira só ela e apaga o arquivo quando ele fica vazio. Uma dificuldade sem entrada usa a tabela do projeto.
 - Pelo editor nada muda: "Salvar" grava em `config/balance/<id>.json`. Build de release não lê cópia local.
 - Cópias antigas em `user://balance/` passam a ser ignoradas.
 
