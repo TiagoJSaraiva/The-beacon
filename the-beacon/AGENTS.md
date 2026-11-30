@@ -27,6 +27,7 @@ Procedimentos detalhados em `.agents/fluxos/` (também expostos como comandos no
 | `revisar.md` | Revisão de diff, a pedido, com auditoria de comentários, duplicação e código morto dos fluxos tocados (`tudo`: o jogo inteiro) |
 | `auditar-fluxo.md` | Usado pelo `revisar`, um fluxo por vez; não é comando |
 | `fim.md` | Fim de sessão ou de tarefa |
+| `buildar.md` | Build de debug para testes: export, arquivos de debug, LEIA-ME e zip em `dist/` |
 
 Regras gerais:
 - Tarefa não trivial: **plano primeiro, código só após aprovação**.

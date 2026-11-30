@@ -1,0 +1,6 @@
+description = "Build de debug para testes: export, arquivos de debug, LEIA-ME e zip"
+prompt = """
+Siga o procedimento em `.agents/fluxos/buildar.md`.
+
+{{args}}
+"""
