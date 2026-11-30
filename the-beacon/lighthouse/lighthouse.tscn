@@ -158,6 +158,7 @@ unique_name_in_owner = true
 script = ExtResource("27_interior_lights")
 
 [node name="UpperLights" type="Node3D" parent="InteriorLights" unique_id=1774744971]
+unique_name_in_owner = true
 
 [node name="LampA" parent="InteriorLights/UpperLights" unique_id=685964197 instance=ExtResource("25_ceiling_lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 13.8, 0)

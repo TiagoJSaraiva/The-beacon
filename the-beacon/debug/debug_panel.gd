@@ -47,6 +47,7 @@ var _tabs: Array[DebugTab] = []
 @onready var _fog_tab: FogTab = %FogTab
 @onready var _threats_tab: ThreatsTab = %ThreatsTab
 @onready var _player_tab: PlayerTab = %PlayerTab
+@onready var _lighting_tab: LightingTab = %LightingTab
 @onready var _balance_tab: BalanceTab = %BalanceTab
 
 
@@ -54,7 +55,15 @@ var _tabs: Array[DebugTab] = []
 ## e alarga o painel na aba Tabela.
 func _ready() -> void:
 	visible = false
-	_tabs = [_night_tab, _lighthouse_tab, _fog_tab, _threats_tab, _player_tab, _balance_tab]
+	_tabs = [
+		_night_tab,
+		_lighthouse_tab,
+		_fog_tab,
+		_threats_tab,
+		_player_tab,
+		_lighting_tab,
+		_balance_tab,
+	]
 	_pause_check.toggled.connect(_on_pause_check_toggled)
 	_night_tab.restart_night_requested.connect(restart_night_requested.emit)
 	_night_tab.night_jump_requested.connect(night_jump_requested.emit)
@@ -112,6 +121,7 @@ func setup(
 	_fog_tab.setup(fog, fog_visuals)
 	_threats_tab.setup(boats, drowned, figurehead)
 	_player_tab.setup(player, lighthouse)
+	_lighting_tab.setup(lighthouse, player)
 	_balance_tab.setup(catalog, difficulty, night_config, run.current_night)
 
 

@@ -31,6 +31,7 @@ var _was_lit: bool = false
 @onready var monitor: SecurityMonitor = %Monitor
 @onready var interior_lights: InteriorLights = %InteriorLights
 @onready var lower_lights: PoweredLights = %LowerLights
+@onready var upper_lights: Node3D = %UpperLights
 @onready var cabin_fuel_gauge: FuelGauge = %CabinFuelGauge
 @onready var height: LighthouseHeight = %Height
 @onready var _wall_clock: WallClock = %WallClock

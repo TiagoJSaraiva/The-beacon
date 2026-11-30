@@ -1,7 +1,7 @@
 class_name PlayerTab
 extends DebugTab
 ## Aba "Jogador" do painel de debug: invulnerabilidade, bateria da lanterna, bloqueio da corrida,
-## teleporte para pontos do farol, a visão sem escuridão e a força das luzes do farol.
+## teleporte para pontos do farol. A luz e a escuridão ficam na aba Luz (`LightingTab`).
 
 ## Altura acima da navmesh em que o jogador aparece, para não nascer dentro do piso.
 const TELEPORT_LIFT := 0.1
@@ -11,14 +11,12 @@ const PERCENT := 100.0
 
 var _player: Player
 var _lighthouse: Lighthouse
-var _fullbright: FullbrightView
 
 
 ## Monta a aba para o jogador e o farol dados.
 func setup(player: Player, lighthouse: Lighthouse) -> void:
 	_player = player
 	_lighthouse = lighthouse
-	_fullbright = FullbrightView.new(player.view_camera())
 	add_toggle(
 		"Invulnerável", player.invulnerable, func(on: bool) -> void: _player.invulnerable = on
 	)
@@ -39,17 +37,6 @@ func setup(player: Player, lighthouse: Lighthouse) -> void:
 			"Alçapão (em cima)": _teleport_to_trapdoor_above,
 			"Cabine (cadeira)": _teleport_to_node.bind(_lighthouse.chair),
 		}
-	)
-	add_title("Visão")
-	add_toggle("Sem escuridão", false, _fullbright.set_active)
-	add_value_action(
-		"Força das luzes do farol",
-		0.0,
-		2.0,
-		0.05,
-		lighthouse.interior_lights.light_scale,
-		"Aplicar",
-		func(value: float) -> void: _lighthouse.interior_lights.light_scale = value
 	)
 	add_status()
 

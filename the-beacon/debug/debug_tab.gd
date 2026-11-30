@@ -5,6 +5,8 @@ extends VBoxContainer
 
 const TITLE_COLOR := Color(0.85, 0.65, 0.2)
 const SPIN_WIDTH := 110.0
+const SLIDER_WIDTH := 220.0
+const VALUE_WIDTH := 48.0
 
 var _status: Label
 
@@ -63,6 +65,43 @@ func add_value_action(
 	row.add_child(button)
 	add_child(row)
 	return spin
+
+
+## Acrescenta uma linha com rótulo, controle deslizante e o valor atual, que chama
+## `on_changed(valor)` a cada mudança, já arrastando. Devolve o controle, para quem quiser mudar o
+## valor depois (mudar `value` também chama `on_changed`).
+func add_slider(
+	label_text: String,
+	range_min: float,
+	range_max: float,
+	step: float,
+	value: float,
+	on_changed: Callable
+) -> HSlider:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = label_text
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.custom_minimum_size.x = SLIDER_WIDTH
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.min_value = range_min
+	slider.max_value = range_max
+	slider.step = step
+	slider.value = value
+	row.add_child(slider)
+	var shown := Label.new()
+	shown.custom_minimum_size.x = VALUE_WIDTH
+	shown.text = "%.2f" % value
+	row.add_child(shown)
+	slider.value_changed.connect(
+		func(new_value: float) -> void:
+			shown.text = "%.2f" % new_value
+			on_changed.call(new_value)
+	)
+	add_child(row)
+	return slider
 
 
 ## Acrescenta uma caixa de marcar que chama `on_toggled(marcada)` a cada mudança.
