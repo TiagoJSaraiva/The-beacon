@@ -80,7 +80,7 @@ script = ExtResource("28_sky3d")
 fog_enabled = false
 editor_time_enabled = false
 game_time_enabled = false
-current_time = 20.0
+current_time = 22.0
 
 [node name="SunLight" type="DirectionalLight3D" parent="World/Sky3D"]
 light_energy = 0.0
@@ -101,7 +101,7 @@ script = ExtResource("30_time_of_day")
 dome_path = NodePath("../SkyDome")
 editor_time_enabled = false
 game_time_enabled = false
-current_time = 20.0
+current_time = 22.0
 day = 11
 month = 6
 year = 2025

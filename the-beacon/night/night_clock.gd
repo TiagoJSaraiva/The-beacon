@@ -49,6 +49,11 @@ func clock_hour() -> float:
 	return fposmod(config.night_start_hour + hours_elapsed, HOURS_PER_DAY)
 
 
+## Devolve o andamento da noite, de 0 (início) a 1 (fim).
+func progress() -> float:
+	return clampf(elapsed_seconds / duration_seconds(), 0.0, 1.0)
+
+
 ## Leva o relógio à hora dada (0–24), contada a partir do início da noite. Uma hora fora da noite
 ## (ex.: 12h) passa do fim e prende no fim da noite.
 func set_clock_hour(hour: float) -> void:

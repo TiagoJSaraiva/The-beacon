@@ -15,7 +15,7 @@ Horário da noite (20h → 6h) e fim de noite (GDD 1.1, 1.2.1).
 - Fim de noite (`Game`): congela o `World` (`process_mode`), recolhe o estado persistente no `RunState` (`RunCarryover`) e mostra `NightEndScreen` (próxima noite / salvar e sair). Na última noite do contrato, é vitória (ver `menus-e-telas.md`).
 - Próxima noite: `SceneRouter.play_night` recarrega a cena; só o que está no `RunState` continua (ver `save-e-progresso.md`).
 - `RunState` (puro, `game/run_state.gd`) guarda dificuldade, total de noites e noite atual.
-- `night/sky_clock.gd` (`SkyClock`, nó no `World`): a cada minuto, põe o céu (`Sky3D.current_time`) na hora do relógio da noite (decisão 0028).
+- `night/sky_clock.gd` (`SkyClock`, nó no `World`): a cada minuto, põe o céu (`Sky3D.current_time`) numa faixa de horas própria, espalhando o andamento da noite (`NightClock.progress()`) de `sky_start_hour` (22h) a `sky_end_hour` (5h30) pela regra pura `night/sky_time_rules.gd` (`SkyTimeRules`). Assim a noite de 20h às 6h começa com o céu roxo-escuro, sem pôr do sol, e termina no clarão do amanhecer (decisão 0039). O relógio de parede e o resto do jogo seguem a hora da noite.
 - `NightDirector.debug_time_scale` acelera só o relógio e só em build de debug.
 
 ## Sinais

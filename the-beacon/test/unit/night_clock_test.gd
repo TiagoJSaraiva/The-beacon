@@ -15,6 +15,15 @@ func test_night_lasts_fifteen_minutes() -> void:
 	assert_float(clock.duration_seconds()).is_equal_approx(900.0, 0.0001)
 
 
+func test_progress_goes_from_zero_to_one() -> void:
+	var clock := _clock()
+	assert_float(clock.progress()).is_equal_approx(0.0, 0.0001)
+	clock.advance(450.0)
+	assert_float(clock.progress()).is_equal_approx(0.5, 0.0001)
+	clock.advance(10000.0)
+	assert_float(clock.progress()).is_equal_approx(1.0, 0.0001)
+
+
 func test_display_follows_game_time() -> void:
 	var clock := _clock()
 	assert_str(clock.display_text()).is_equal("20:00")

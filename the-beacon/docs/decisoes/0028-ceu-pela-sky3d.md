@@ -1,7 +1,7 @@
 # 0028 — Céu pela Sky3D e ambiente do jogador na câmera
 
 - **Data**: 2026-11
-- **Status**: aceita
+- **Status**: aceita (a hora do céu deixou de copiar o relógio da noite: ver a 0039)
 
 ## Contexto
 O céu das câmeras de segurança era uma cor chapada, sem lua nem estrelas, e a lua era uma `DirectionalLight3D` parada. O desenvolvedor pediu um componente pronto de céu com lua e estrelas, com a lua andando conforme a hora. Ao mesmo tempo, o interior do farol passou a ser breu (luz ambiente zero), enquanto o exterior visto pelas câmeras precisa de luz ambiente. O jogador e as câmeras compartilham o mesmo `World3D`.
