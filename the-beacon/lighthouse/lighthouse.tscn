@@ -28,6 +28,7 @@
 [ext_resource type="Material" path="res://assets/textures/worn_mossy_plasterwall/worn_mossy_plasterwall.tres" id="28_plaster"]
 [ext_resource type="PackedScene" path="res://power/fuel_gauge.tscn" id="29_fuel_gauge"]
 [ext_resource type="Script" uid="uid://bawok6sbnncs3" path="res://lighthouse/powered_lights.gd" id="30_powered_lights"]
+[ext_resource type="Script" path="res://lighthouse/lighthouse_height.gd" id="31_height"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
 albedo_color = Color(0.4, 0.28, 0.16, 1)
@@ -262,3 +263,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
 [node name="TrapdoorBelow" type="Marker3D" parent="DrownedTargets" unique_id=1728830340]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 8.7, 0.1)
+
+[node name="Height" type="Node" parent="." node_paths=PackedStringArray("shell_polygons", "raised_nodes", "wall_nodes_scaled", "wall_nodes_kept", "stairs", "machine_house")]
+unique_name_in_owner = true
+script = ExtResource("31_height")
+shell_polygons = [NodePath("../Shell/Outer"), NodePath("../Shell/Inner")]
+raised_nodes = [NodePath("../UpperFloor"), NodePath("../Roof"), NodePath("../LadderLanding"), NodePath("../Ladder"), NodePath("../LadderLink"), NodePath("../WallClock"), NodePath("../InteriorLights/UpperLights"), NodePath("../LighthouseLamp"), NodePath("../BeamControl"), NodePath("../LeverPost"), NodePath("../CabinFuelGauge"), NodePath("../CabinZone"), NodePath("../Desk"), NodePath("../DrownedTargets/TrapdoorBelow")]
+wall_nodes_scaled = [NodePath("../Shell/DoorHole2"), NodePath("../Shell/DoorHole3"), NodePath("../InteriorLights/LowerLights/StairsLow"), NodePath("../InteriorLights/LowerLights/StairsHigh")]
+wall_nodes_kept = [NodePath("../InteriorLights/LowerLights/GroundA"), NodePath("../InteriorLights/LowerLights/GroundB"), NodePath("../InteriorLights/LowerLights/GroundC"), NodePath("../InteriorLights/LowerLights/GroundD")]
+stairs = NodePath("../SpiralStaircase")
+machine_house = NodePath("../MachineHouse")

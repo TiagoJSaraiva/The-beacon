@@ -17,13 +17,13 @@ func test_scale_one_keeps_the_scene_staircase() -> void:
 	)
 
 
-func test_top_follows_the_floor_and_radii_follow_the_wall() -> void:
+func test_top_follows_the_floor_and_radii_stay() -> void:
 	var shape: LighthouseHeightRules.StairShape = LighthouseHeightRules.stair_for_height(
 		_scene_stairs(), BASE * 1.5
 	)
 	assert_float(shape.end_height).is_equal_approx(8.4 + BASE * 0.5, 0.0001)
-	# A parede interna encolhe 1 m do chão ao piso; a escada encolhe o trecho que ela vence.
-	assert_float(shape.radius_shrink).is_equal_approx(shape.end_height / (BASE * 1.5), 0.001)
+	assert_float(shape.radius_shrink).is_equal(0.778)
+	assert_float(shape.inner_radius).is_equal(4.9)
 
 
 func test_steep_staircase_gains_whole_turns_and_keeps_the_arrival_angle() -> void:

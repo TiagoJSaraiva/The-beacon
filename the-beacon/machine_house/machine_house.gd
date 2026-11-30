@@ -15,6 +15,7 @@ var failure: FailureState = FailureState.new()
 @onready var _burned_light: Light3D = %BurnedLight
 @onready var _hum: LoopingSound = %Hum
 @onready var _alarm: LoopingSound = %Alarm
+@onready var _tube: CSGCylinder3D = $Tube
 
 
 ## Começa sem sinais de lâmpada queimada nem de quebra.
@@ -74,6 +75,19 @@ func show_running(running: bool) -> void:
 func show_lamp_burned(burned: bool) -> void:
 	_burned_light.visible = burned
 	_replace_point.enabled = burned
+
+
+## Acompanha o piso da cabine subindo `delta` metros (altura do térreo no modo debug, decisão
+## 0040): sobe as peças acima de `floor_height` (em coordenadas locais) e estica o tubo para cima,
+## sem mexer na base dele.
+func raise_cabin_parts(floor_height: float, delta: float) -> void:
+	for child: Node in get_children():
+		var part := child as Node3D
+		if part != null and part != _tube and part.position.y >= floor_height:
+			part.position.y += delta
+	var length: float = _tube.height * _tube.scale.y
+	_tube.scale.y = (length + delta) / _tube.height
+	_tube.position.y += delta * 0.5
 
 
 ## Mostra o estado de quebra: ponto de conserto, luz vermelha e alarme.

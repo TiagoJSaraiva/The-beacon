@@ -32,6 +32,7 @@ var _was_lit: bool = false
 @onready var interior_lights: InteriorLights = %InteriorLights
 @onready var lower_lights: PoweredLights = %LowerLights
 @onready var cabin_fuel_gauge: FuelGauge = %CabinFuelGauge
+@onready var height: LighthouseHeight = %Height
 @onready var _wall_clock: WallClock = %WallClock
 @onready var _door_inside: Marker3D = %DoorInside
 @onready var _rest_spot: Marker3D = %RestSpot

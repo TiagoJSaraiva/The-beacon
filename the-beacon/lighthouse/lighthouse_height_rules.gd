@@ -34,21 +34,21 @@ static func slope_degrees(shape: StairShape) -> float:
 
 
 ## Devolve a escada para o piso da cabine em `ground_floor_height`, a partir da escada da cena
-## (`base`, feita para `BASE_GROUND_FLOOR_HEIGHT`): o topo sobe junto com o piso, a base e o ângulo
-## de chegada não mudam, os raios encolhem na proporção da parede, e entram voltas inteiras a mais
-## até a inclinação ficar no máximo. Se nem `MAX_EXTRA_TURNS` bastar, devolve com elas.
+## (`base`, feita para `BASE_GROUND_FLOOR_HEIGHT`): o topo sobe junto com o piso, e a base, os raios
+## e o ângulo de chegada não mudam, para ela terminar no mesmo ponto sob o alçapão. Entram voltas
+## inteiras a mais até a inclinação ficar no máximo; se nem `MAX_EXTRA_TURNS` bastar, devolve com
+## elas.
 static func stair_for_height(base: StairShape, ground_floor_height: float) -> StairShape:
-	var end: float = base.end_height + ground_floor_height - BASE_GROUND_FLOOR_HEIGHT
-	# Com a parede reta entre o chão e o piso, o encolhimento é proporcional à altura vencida.
-	var shrink: float = (
-		base.radius_shrink
-		* (end - base.start_height)
-		/ (base.end_height - base.start_height)
-		* BASE_GROUND_FLOOR_HEIGHT
-		/ ground_floor_height
-	)
+	# Os raios ficam como estão: com a parede mais ou menos inclinada, a borda de fora no topo entra
+	# nela ou se afasta dela alguns centímetros (15 cm no triplo da altura), em troca do ponto de
+	# chegada fixo.
 	var shape := StairShape.new(
-		base.inner_radius, base.outer_radius, shrink, base.start_height, end, base.turns
+		base.inner_radius,
+		base.outer_radius,
+		base.radius_shrink,
+		base.start_height,
+		base.end_height + ground_floor_height - BASE_GROUND_FLOOR_HEIGHT,
+		base.turns
 	)
 	for _extra: int in MAX_EXTRA_TURNS:
 		if slope_degrees(shape) <= MAX_STAIR_SLOPE_DEGREES:
