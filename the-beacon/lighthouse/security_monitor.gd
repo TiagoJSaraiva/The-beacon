@@ -17,6 +17,7 @@ var _feeds: Array[Texture2D] = []
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _screen: MeshInstance3D = %Screen
+@onready var _switch_point: Interactable = $SwitchPoint
 
 
 ## Prepara a tela para mostrar a imagem sem depender da iluminação da cena e passa a acompanhar a
@@ -48,6 +49,11 @@ func next_channel() -> void:
 	_show_current()
 	channel_changed.emit(channels.current)
 	live_channel_changed.emit(channels.live_channel())
+
+
+## Diz se `target` é o interativo que troca o canal deste monitor.
+func is_switch_point(target: Interactable) -> bool:
+	return target != null and target == _switch_point
 
 
 ## Guarda se a tela está à vista e emite `live_channel_changed`. O detector não vê paredes: a tela

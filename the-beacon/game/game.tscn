@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://night/sky_clock.gd" id="31_sky_clock"]
 [ext_resource type="Shader" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="32_sky_shader"]
 [ext_resource type="Script" path="res://debug/lighthouse_height_override.gd" id="33_height_override"]
+[ext_resource type="PackedScene" path="res://debug/camera_control.tscn" id="34_camera_control"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("32_sky_shader")
@@ -210,3 +211,9 @@ drowned = NodePath("../World/DrownedDirector")
 figurehead = NodePath("../World/FigureheadDirector")
 player = NodePath("../World/Player")
 height_override = NodePath("../LighthouseHeightOverride")
+
+[node name="CameraControl" parent="." node_paths=PackedStringArray("player", "lighthouse", "exterior") instance=ExtResource("34_camera_control")]
+unique_name_in_owner = true
+player = NodePath("../World/Player")
+lighthouse = NodePath("../World/Lighthouse")
+exterior = NodePath("../World/Exterior")

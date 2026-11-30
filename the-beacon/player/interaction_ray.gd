@@ -56,6 +56,11 @@ func _physics_process(delta: float) -> void:
 			_advance_hold(delta)
 
 
+## Devolve o interativo em foco (null sem nenhum, ou com a entrada desligada).
+func focused_target() -> Interactable:
+	return _focused
+
+
 ## Avança a barra do alvo e publica o progresso. Ao completar, avisa o alvo e exige soltar a
 ## tecla.
 func _advance_hold(delta: float) -> void:

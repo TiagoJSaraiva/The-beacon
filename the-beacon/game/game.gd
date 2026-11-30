@@ -40,6 +40,7 @@ var run: RunState
 @onready var _carryover: RunCarryover = %RunCarryover
 @onready var _debug_panel: DebugPanel = %DebugPanel
 @onready var _height_override: LighthouseHeightOverride = %LighthouseHeightOverride
+@onready var _camera_control: CameraControl = %CameraControl
 
 
 ## Monta a noite: lê o pedido, consome o save, pega os valores da noite, configura os sistemas,
@@ -114,6 +115,7 @@ func _connect_signals() -> void:
 	_victory.menu_requested.connect(SceneRouter.go_to_main_menu)
 	_pause_menu.paused_changed.connect(_lock_player)
 	_debug_panel.opened_changed.connect(_lock_player)
+	_camera_control.active_changed.connect(_lock_player)
 	_debug_panel.restart_night_requested.connect(_on_debug_panel_restart_night_requested)
 	_debug_panel.night_jump_requested.connect(_on_debug_panel_night_jump_requested)
 	_pause_menu.exit_requested.connect(_on_pause_menu_exit_requested)
@@ -194,8 +196,8 @@ func _on_night_end_save_and_exit_requested() -> void:
 	SceneRouter.go_to_main_menu()
 
 
-## Trava ou libera os controles do jogador enquanto o menu de pausa ou o painel de debug está
-## aberto e, ao travar, esconde a barra de progresso.
+## Trava ou libera os controles do jogador enquanto o menu de pausa, o painel de debug ou o modo
+## de câmera do debug está aberto e, ao travar, esconde a barra de progresso.
 func _lock_player(locked: bool) -> void:
 	_player.set_controls_enabled(not locked)
 	if locked:

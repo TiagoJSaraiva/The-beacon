@@ -39,7 +39,7 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 - `ui/main_menu/main_menu.tscn` (**Main Scene**) → `MainMenu`: menu, seleção de dificuldade e configurações (ver `sistemas/menus-e-telas.md`).
 - `game/game.tscn` → `Game` (`Node3D`, `game.gd`):
   - `World` (`Node3D`): toda a simulação, congelada entre noites e na morte por `process_mode`. Filhos: `Sky3D` (o `WorldEnvironment`, com sol, lua e estrelas; decisão 0028), `SkyClock`, `Exterior`, `Lighthouse`, `Player`, `NightDirector`, `EventDirector`, `FogSystem`, `FogVisuals`, `BoatDirector`, `DrownedDirector`, `FigureheadDirector`, `TutorialDirector`, `Navigation` (`NavigationRegion3D`, decisão 0009).
-  - Fora do `World`: `Hud`, `NightEndScreen`, `GameOverScreen`, `VictoryScreen`, `PauseMenu` (`sistemas/menus-e-telas.md`), `RunCarryover` (`sistemas/save-e-progresso.md`), `DebugPanel` e `LighthouseHeightOverride` (altura do térreo no modo debug, decisão 0040) (`sistemas/debug.md`).
+  - Fora do `World`: `Hud`, `NightEndScreen`, `GameOverScreen`, `VictoryScreen`, `PauseMenu` (`sistemas/menus-e-telas.md`), `RunCarryover` (`sistemas/save-e-progresso.md`), `DebugPanel`, `LighthouseHeightOverride` (altura do térreo no modo debug, decisão 0040) e `CameraControl` (modo de câmera do debug, decisão 0041) (`sistemas/debug.md`).
   - Uma noite do plantão: lê o pedido do `SceneRouter` (dificuldade e `RunState`; sem pedido, plantão novo na `default_difficulty` = Easy), apaga o save, aplica os valores da noite (`night_config`, do `BalanceService`), no modo debug a altura do térreo (`LighthouseHeightOverride`) e o estado persistente, registra eventos e liga os sinais. Às 06:00 recolhe o estado persistente e segue para a próxima noite (recarregando a cena), o save ou a vitória. Emite `run_won(difficulty_id)` e `run_lost(cause)` como aviso.
 - `lighthouse/lighthouse.tscn` → `Lighthouse` (`Node3D`) → greybox CSG (`Shell` com `EntranceDoor`, `UpperFloor` com `Trapdoor`; decisão 0019), `SpiralStaircase`, `LadderLanding`, `Ladder`, `LadderLink` (ver `sistemas/farol.md`); `MainGenerator`, `EmergencyGenerator`, `FuelTank` (com `JerrycanSlot`), `Jerrycan` (`sistemas/energia-e-combustivel.md`); `MachineHouse`, `LighthouseLamp`, `BeamControl` (`sistemas/feixe.md`); `CabinFuelGauge` (medidor na cabine que repete o nível do gerador de emergência, decisões 0035 e 0037); `Height` (`LighthouseHeight`, muda a altura do térreo no modo debug, decisão 0040); `WallClock`, `UpperLights` (pendentes) e `LowerLights` (arandelas, apagam com a mangueira estourada, decisão 0036); `Desk` com `Monitor` (um só, com canais), `Radio` e `Chair`; `DrownedTargets`. O script `lighthouse.gd` faz a fiação interna e expõe métodos e sinais ao `Game`.
 - `exterior/exterior.tscn` → `Exterior`: ilha, mar, rota dos barcos e câmeras (`sistemas/exterior-e-cameras.md`).
@@ -79,11 +79,11 @@ O parse do check carrega os scripts com os autoloads registrados (decisão 0013)
 - `Drowned.effect_triggered` → `DrownedDirector` → `Player.kill`. `FogSystem.stage_changed` → `DrownedDirector.set_fog_stage` (aproximação). O `DrownedDirector` chama direto `EntranceDoor.show_approach`/`burst_open` e `Trapdoor.set_banging`.
 - `TutorialDirector.message_changed` → `Hud.show_tutorial`; o diretor escuta sozinho os sinais dos sistemas (`sistemas/tutorial.md`).
 - `DebugPanel.restart_night_requested` → `Game` → `SceneRouter.play_night`; `DebugPanel.night_jump_requested(night)` → `Game` → `RunState.go_to_night` e `SceneRouter.play_night` (`sistemas/debug.md`).
-- `PauseMenu.paused_changed` e `DebugPanel.opened_changed` → `Game` → `Player.set_controls_enabled`; `PauseMenu.exit_requested` → `Game` → `SceneRouter.go_to_main_menu`.
+- `PauseMenu.paused_changed`, `DebugPanel.opened_changed` e `CameraControl.active_changed` → `Game` → `Player.set_controls_enabled`; `PauseMenu.exit_requested` → `Game` → `SceneRouter.go_to_main_menu`.
 - `NightEndScreen.continue_requested` → `Game` → `SceneRouter.play_night`; `NightEndScreen.save_and_exit_requested` → `Game` → `SaveService.write_run`, `SceneRouter`. `GameOverScreen`, `VictoryScreen` → `Game` ou direto `SceneRouter`. `Settings.changed` → `Game` → `Player.sensitivity_scale`; `Hud` e `ControlsPanel` também escutam (teclas atuais).
 
 ## Input map
-Teclado por tecla física (independe do layout) e controle no padrão Xbox (botões de face pela posição). O olhar usa o mouse ou o analógico direito. A tabela é o padrão do `project.godot`; o jogador remapeia a tecla de todas as ações abaixo exceto `look_*`, e o botão de `jump`, `interact`, `toggle_flashlight`, `check_battery`, `drop_item` e `pause` (decisão 0018). `debug_menu` não é remapeável.
+Teclado por tecla física (independe do layout) e controle no padrão Xbox (botões de face pela posição). O olhar usa o mouse ou o analógico direito. A tabela é o padrão do `project.godot`; o jogador remapeia a tecla de todas as ações abaixo exceto `look_*`, e o botão de `jump`, `interact`, `toggle_flashlight`, `check_battery`, `drop_item` e `pause` (decisão 0018). `debug_menu` e as ações `debug_camera*` não são remapeáveis.
 
 | Ação | Teclado | Controle |
 |---|---|---|
@@ -97,6 +97,10 @@ Teclado por tecla física (independe do layout) e controle no padrão Xbox (bot�
 | `drop_item` | R | B |
 | `pause` | Esc | Start |
 | `debug_menu` | Y (só com o modo debug, decisão 0024) | — |
+| `debug_camera` | U: entra e sai do modo de câmera mirando o monitor (só com o modo debug, decisão 0041) | — |
+| `debug_camera_down` / `debug_camera_reset` | Ctrl / Backspace (modo de câmera) | — |
+| `debug_camera_look_left` / `_right` / `_up` / `_down` | Setas (modo de câmera) | — |
+| `debug_camera_zoom_in` / `_out` | PageUp / PageDown (modo de câmera) | — |
 
 Menus usam as ações `ui_*` padrão do Godot (só interface, nunca gameplay), que já incluem o controle (D-pad e analógico navegam, A confirma, B volta). Esc ou B (`ui_cancel`) volta uma página em todos os menus; no menu de pausa, `pause` também.
 

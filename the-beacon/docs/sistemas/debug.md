@@ -17,6 +17,7 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - `debug/balance_tab.gd` (`BalanceTab`): aba Tabela (barra de botões e grade).
 - `debug/night_table_grid.gd` (`NightTableGrid`): grade de uma tabela por noite (SpinBox para número, CheckBox para bool).
 - `debug/lighthouse_height_override.gd` (`LighthouseHeightOverride`, nó do `Game`) e `debug/lighthouse_height_file.gd` (`LighthouseHeightFile`): altura do térreo (decisão 0040, ver Regras).
+- `debug/camera_control.tscn` (`CameraControl`, `CanvasLayer` filho do `Game`, depois do `DebugPanel`) e `debug/camera_nudge_rules.gd` (`CameraNudgeRules`, puro): modo de câmera (decisão 0041, ver Regras).
 - Fora de `debug/`: `config/balance_table.gd` (`BalanceTable`), `config/config_fields.gd` (`ConfigFields`), `config/balance_labels.gd` (`BalanceLabels`) e o autoload `BalanceService` (decisão 0031).
 
 ## Regras
@@ -35,12 +36,14 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - "Copiar para as noites seguintes" repete a última célula editada ou focada nas noites à direita.
 - Campos com `*` são copiados pelos sistemas ao montar a noite e só valem em "Recomeçar a noite": capacidade, enchimento e despejo do galão; todo o `repair`; tempo do trinco; toda a `flashlight` (`BalanceTab.RESTART_ONLY`). `boat.crossing_seconds` vale a partir do próximo barco. A bateria da lanterna passa de uma noite para a outra: `flashlight.battery_seconds` só conta na primeira noite de um plantão novo.
 - Altura do térreo (decisão 0040, `farol.md`): o `Game` chama `LighthouseHeightOverride.apply()` ao montar a noite, antes de assar a navmesh. No executável de debug, o multiplicador vem de `lighthouse_debug.txt`, na pasta do `.exe` (criado com 1 e comentários na primeira execução; aceita vírgula decimal); pelo editor, de `editor_scale` no nó (deixe 1 na cena salva). O farol, o jogador, os volumes de nevoeiro da escada, da cabine e da cabeça do farol e o anel externo (`FogVisuals.follow_ground_floor`), a altura da cabine das carrancas e a navmesh (cópia com a caixa mais alta e partição em camadas) acompanham. Valor fora dos limites é travado e valor ilegível vale 1, com aviso no console; com a altura mudada ou um aviso, a primeira linha do topo do painel mostra a altura, as voltas e a inclinação da escada. Vale ao carregar a noite: "Recomeçar a noite" relê o arquivo.
+- Modo de câmera (decisão 0041): mirando o monitor da mesa (`SecurityMonitor.is_switch_point` com `InteractionRay.focused_target`), U (`debug_camera`) pega a câmera do canal aberto. O jogador fica travado e a imagem da câmera ocupa a tela, com a pose e as teclas embaixo; ela renderiza sempre enquanto o modo dura. WASD (`move_*`) anda no plano da direção da câmera, Espaço (`jump`) e Ctrl (`debug_camera_down`) sobem e descem, Shift (`sprint`) acelera 4×, as setas (`debug_camera_look_*`) giram a 45°/s sem rolar (inclinação até ±89°), PageUp e PageDown (`debug_camera_zoom_in`/`out`) mudam o `fov` (20° a 120°), Backspace (`debug_camera_reset`) volta à pose e ao `fov` da cena. U, Esc ou `ui_cancel` saem; Y é ignorado. Ao sair, o console recebe a pose (posição, giro, inclinação, `fov` e o ponto 10 m à frente para o marcador `target`), e ela vale até fechar o jogo, também nas noites seguintes.
 - "Recomeçar a noite" (aba Noite) recarrega a noite atual com o mesmo `RunState` (`SceneRouter.play_night`).
 - "Ir para a noite" (aba Noite) carrega a noite escolhida do plantão (de 1 até o total), com os valores da tabela daquela noite e o estado que passa entre noites (pontos de Afogado, mangueira, bateria) como estava no começo da noite atual.
 
 ## Sinais
 - `DebugPanel.opened_changed(opened)` → `Game` → `Player.set_controls_enabled`.
 - `DebugPanel.restart_night_requested` (repassado do `NightTab`) → `Game` → `SceneRouter.play_night`.
+- `CameraControl.active_changed(active)` → `Game` → `Player.set_controls_enabled`.
 - `DebugPanel.night_jump_requested(night)` (repassado do `NightTab`) → `Game` → `RunState.go_to_night` e `SceneRouter.play_night`.
 
 ## Testes
@@ -54,4 +57,5 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - `test/unit/fullbright_view_test.gd` (troca e devolve o ambiente da câmera sem alterar o original; sem câmera ou sem ambiente, não faz nada).
 - `test/unit/failure_state_test.gd` (`skip_cooldown`) e `test/unit/generator_state_test.gd` (`set_fuel_ratio`).
 - `test/unit/lighthouse_height_file_test.gd` (modelo, ponto e vírgula, comentários, valor inválido, gravação do modelo) e `test/unit/lighthouse_height_rules_test.gd`; a altura aplicada na cena e a navmesh, em `test/scenes/lighthouse_height_test.gd` (`farol.md`).
+- `test/unit/camera_nudge_rules_test.gd` (frente e direita seguem o giro no plano, subir é vertical, giro sem rolar, inclinação travada, `fov` nos limites, ponto do alvo) e `test/scenes/camera_control_test.gd` (U sem mirar o monitor não faz nada; mirando, pega a câmera do canal aberto e trava o jogador; andar a move; U sai e devolve os controles).
 - `test/scenes/debug_panel_test.gd`: abrir, pausar o `World`, fechar com Esc sem abrir a pausa; estourar e refazer a mangueira pela aba Farol (gerador principal e luzes do térreo); não abrir com o painel desabilitado; célula da noite em jogo muda os valores vivos e a de outra noite não; a aba Noite pede outra noite; comandos de barcos, Afogado, carranca e jogador.
