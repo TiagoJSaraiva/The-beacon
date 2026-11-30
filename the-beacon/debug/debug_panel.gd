@@ -25,6 +25,8 @@ const NARROW_WIDTH := 480.0
 @export var drowned: DrownedDirector
 @export var figurehead: FigureheadDirector
 @export var player: Player
+## Altura do térreo aplicada na carga da noite (decisão 0040); a linha dela abre o topo.
+@export var height_override: LighthouseHeightOverride
 
 ## Desligado fora da simulação (fim de noite, morte, vitória). Desligar fecha o painel.
 var enabled: bool = true:
@@ -59,11 +61,14 @@ func _ready() -> void:
 	_tabs_container.tab_changed.connect(_on_tabs_tab_changed)
 
 
-## Atualiza a leitura de estado do topo enquanto o painel está aberto.
+## Atualiza a leitura de estado do topo enquanto o painel está aberto: a altura do térreo, se
+## mudou ou teve aviso, e a leitura de cada aba.
 func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var lines := PackedStringArray()
+	if height_override != null and not height_override.summary.is_empty():
+		lines.append(height_override.summary)
 	for tab: DebugTab in _tabs:
 		var text: String = tab.readout()
 		if not text.is_empty():

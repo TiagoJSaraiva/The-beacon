@@ -83,6 +83,21 @@ func setup(fog: FogSystem, boat_path: Path3D) -> void:
 	_boat_path = boat_path
 
 
+## Acompanha o piso da cabine subindo `delta` metros (altura do térreo no modo debug, decisão
+## 0040): estica para cima o volume da escada e o anel em volta do farol e sobe os da cabine e da
+## cabeça do farol.
+func follow_ground_floor(delta: float) -> void:
+	for volume: FogVolume in [%Stairs, %NearRing]:
+		volume.size.y += delta
+		volume.position.y += delta * 0.5
+		# A malha do shader tem lado 2: a escala é a meia-medida.
+		var layer := volume.get_node_or_null(^"ShaderLayer") as Node3D
+		if layer != null:
+			layer.scale.y = volume.size.y * 0.5
+	for volume: FogVolume in [%Cabin, %LampShroud]:
+		volume.position.y += delta
+
+
 ## Devolve a regra de tamanho da faixa no mar com os limites deste nó.
 func sea_band_shape() -> SeaBandShape:
 	var shape := SeaBandShape.new()

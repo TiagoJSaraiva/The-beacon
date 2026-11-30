@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://addons/sky_3d/src/TimeOfDay.gd" id="30_time_of_day"]
 [ext_resource type="Script" path="res://night/sky_clock.gd" id="31_sky_clock"]
 [ext_resource type="Shader" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="32_sky_shader"]
+[ext_resource type="Script" path="res://debug/lighthouse_height_override.gd" id="33_height_override"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("32_sky_shader")
@@ -187,7 +188,16 @@ player = NodePath("../World/Player")
 drowned = NodePath("../World/DrownedDirector")
 tutorial = NodePath("../World/TutorialDirector")
 
-[node name="DebugPanel" parent="." node_paths=PackedStringArray("world", "night_director", "event_director", "lighthouse", "fog", "fog_visuals", "boats", "drowned", "figurehead", "player") instance=ExtResource("27_debug_panel")]
+[node name="LighthouseHeightOverride" type="Node" parent="." node_paths=PackedStringArray("lighthouse", "player", "fog_visuals", "figurehead", "navigation")]
+unique_name_in_owner = true
+script = ExtResource("33_height_override")
+lighthouse = NodePath("../World/Lighthouse")
+player = NodePath("../World/Player")
+fog_visuals = NodePath("../World/FogVisuals")
+figurehead = NodePath("../World/FigureheadDirector")
+navigation = NodePath("../World/Navigation")
+
+[node name="DebugPanel" parent="." node_paths=PackedStringArray("world", "night_director", "event_director", "lighthouse", "fog", "fog_visuals", "boats", "drowned", "figurehead", "player", "height_override") instance=ExtResource("27_debug_panel")]
 unique_name_in_owner = true
 world = NodePath("../World")
 night_director = NodePath("../World/NightDirector")
@@ -199,3 +209,4 @@ boats = NodePath("../World/BoatDirector")
 drowned = NodePath("../World/DrownedDirector")
 figurehead = NodePath("../World/FigureheadDirector")
 player = NodePath("../World/Player")
+height_override = NodePath("../LighthouseHeightOverride")

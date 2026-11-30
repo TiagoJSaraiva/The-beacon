@@ -15,6 +15,7 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - `debug/fullbright_view.gd` (`FullbrightView`): "Sem escuridão" da aba Jogador.
 - `debug/balance_tab.gd` (`BalanceTab`): aba Tabela (barra de botões e grade).
 - `debug/night_table_grid.gd` (`NightTableGrid`): grade de uma tabela por noite (SpinBox para número, CheckBox para bool).
+- `debug/lighthouse_height_override.gd` (`LighthouseHeightOverride`, nó do `Game`) e `debug/lighthouse_height_file.gd` (`LighthouseHeightFile`): altura do térreo (decisão 0040, ver Regras).
 - Fora de `debug/`: `config/balance_table.gd` (`BalanceTable`), `config/config_fields.gd` (`ConfigFields`), `config/balance_labels.gd` (`BalanceLabels`) e o autoload `BalanceService` (decisão 0031).
 
 ## Regras
@@ -31,6 +32,7 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - As edições ficam no `BalanceService` até fechar o jogo: sobrevivem a "Recomeçar a noite" e à noite seguinte. "Salvar" grava a tabela mostrada em `config/balance/<id>.json` quando o jogo roda pelo editor. No executável de debug exportado, onde o `res://` é só leitura, grava uma cópia local em `user://balance/<id>.json` (`%APPDATA%/Godot/app_userdata/the-beacon/balance/`), que vale por cima da do projeto até "Apagar cópia local"; a aba mostra o caminho quando está usando a cópia. Para levar os valores ao projeto, copie o arquivo por cima de `config/balance/<id>.json`. "Descartar alterações" volta ao arquivo. O topo do painel avisa quais tabelas têm alterações não salvas.
 - "Copiar para as noites seguintes" repete a última célula editada ou focada nas noites à direita.
 - Campos com `*` são copiados pelos sistemas ao montar a noite e só valem em "Recomeçar a noite": capacidade, enchimento e despejo do galão; todo o `repair`; tempo do trinco; toda a `flashlight` (`BalanceTab.RESTART_ONLY`). `boat.crossing_seconds` vale a partir do próximo barco. A bateria da lanterna passa de uma noite para a outra: `flashlight.battery_seconds` só conta na primeira noite de um plantão novo.
+- Altura do térreo (decisão 0040, `farol.md`): o `Game` chama `LighthouseHeightOverride.apply()` ao montar a noite, antes de assar a navmesh. No executável de debug, o multiplicador vem de `lighthouse_debug.txt`, na pasta do `.exe` (criado com 1 e comentários na primeira execução; aceita vírgula decimal); pelo editor, de `editor_scale` no nó (deixe 1 na cena salva). O farol, o jogador, os volumes de nevoeiro da escada, da cabine e da cabeça do farol e o anel externo (`FogVisuals.follow_ground_floor`), a altura da cabine das carrancas e a navmesh (cópia com a caixa mais alta e partição em camadas) acompanham. Valor fora dos limites é travado e valor ilegível vale 1, com aviso no console; com a altura mudada ou um aviso, a primeira linha do topo do painel mostra a altura, as voltas e a inclinação da escada. Vale ao carregar a noite: "Recomeçar a noite" relê o arquivo.
 - "Recomeçar a noite" (aba Noite) recarrega a noite atual com o mesmo `RunState` (`SceneRouter.play_night`).
 - "Ir para a noite" (aba Noite) carrega a noite escolhida do plantão (de 1 até o total), com os valores da tabela daquela noite e o estado que passa entre noites (pontos de Afogado, mangueira, bateria) como estava no começo da noite atual.
 
@@ -49,4 +51,5 @@ Painel dentro do jogo para testar funções e balanceamento sem mexer no código
 - `test/unit/interior_lights_test.gd` (escala a energia a partir da cena, sem acumular).
 - `test/unit/fullbright_view_test.gd` (troca e devolve o ambiente da câmera sem alterar o original; sem câmera ou sem ambiente, não faz nada).
 - `test/unit/failure_state_test.gd` (`skip_cooldown`) e `test/unit/generator_state_test.gd` (`set_fuel_ratio`).
+- `test/unit/lighthouse_height_file_test.gd` (modelo, ponto e vírgula, comentários, valor inválido, gravação do modelo) e `test/unit/lighthouse_height_rules_test.gd`; a altura aplicada na cena e a navmesh, em `test/scenes/lighthouse_height_test.gd` (`farol.md`).
 - `test/scenes/debug_panel_test.gd`: abrir, pausar o `World`, fechar com Esc sem abrir a pausa; estourar e refazer a mangueira pela aba Farol (gerador principal e luzes do térreo); não abrir com o painel desabilitado; célula da noite em jogo muda os valores vivos e a de outra noite não; a aba Noite pede outra noite; comandos de barcos, Afogado, carranca e jogador.

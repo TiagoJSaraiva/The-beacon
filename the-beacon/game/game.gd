@@ -39,10 +39,12 @@ var run: RunState
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _carryover: RunCarryover = %RunCarryover
 @onready var _debug_panel: DebugPanel = %DebugPanel
+@onready var _height_override: LighthouseHeightOverride = %LighthouseHeightOverride
 
 
-## Monta a noite: lê o pedido, consome o save, pega os valores da noite, configura e liga os
-## sistemas, aplica o estado persistente, inicia a noite e assa a navmesh um frame depois.
+## Monta a noite: lê o pedido, consome o save, pega os valores da noite, configura os sistemas,
+## ajusta a altura do térreo (só no modo debug, decisão 0040), liga os sistemas, aplica o estado
+## persistente, inicia a noite e assa a navmesh um frame depois.
 func _ready() -> void:
 	_read_run_request()
 	night_config = BalanceService.config_for_night(difficulty, run.current_night)
@@ -50,6 +52,7 @@ func _ready() -> void:
 	# inclusive fechar o jogo à força, perde a partida (decisão 0014).
 	SaveService.delete_run()
 	_configure_systems()
+	_height_override.apply()
 	_connect_signals()
 	_apply_settings()
 	_carryover.apply(run)

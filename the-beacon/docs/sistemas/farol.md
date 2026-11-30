@@ -37,7 +37,7 @@ Greybox dos dois andares, escada em caracol, porta de entrada e alçapão (GDD 1
 - `test/unit/spiral_staircase_mesh_test.gd`: cada triângulo dos degraus é de frente para a sua normal (invertida, a luz não pega na escada).
 - `test/unit/spiral_step_layout_test.gd`: quantidade de degraus pela altura, trecho centrado na fatia com vão, sem vão com `fill` 1.
 - `test/unit/lighthouse_height_rules_test.gd`: ×1 mantém a escada da cena; topo sobe com o piso e raios iguais; voltas inteiras a mais só quando passa do máximo; limites do multiplicador; objeto na parede mantém a distância a ela; casca sobe do piso da cabine para cima.
-- `test/scenes/lighthouse_height_test.gd`: com o térreo ×1,5, a escada termina no mesmo XZ e no patamar novo, e a navmesh leva da porta ao pé da escada de mão e, pelo link, à cabine.
+- `test/scenes/lighthouse_height_test.gd`: com o térreo ×1,5 (mesma volta) e ×2,5 (uma volta a mais), a escada termina no mesmo XZ e no patamar novo, e a navmesh (a mesma cópia do `LighthouseHeightOverride`) leva da porta ao pé da escada de mão e, pelo link, à cabine.
 - `test/unit/trapdoor_rules_test.gd`: trinco só fechado e trava o alçapão; nevoeiro destranca e o intervalo para religar; batidas só abrem destrancado; resistência recomeça; intervalo para fechar depois de aberto pelo Afogado; área do painel com a folga.
 - `test/scenes/trapdoor_test.gd`: em cima do painel, o jogador não o usa; mirando o vão a mais de 1 m da borda, o abre; com o painel aberto, rente à parede, o fecha de dentro da cabine.
 - A navegação na escada é coberta por `test/scenes/drowned_entry_test.gd`.

@@ -1,8 +1,8 @@
 class_name LighthouseHeightFile
 extends RefCounted
-## Arquivo de texto com o multiplicador da altura do térreo (modo debug, decisão 0040). No
-## executável fica na pasta do `.exe`, para ser editado sem o código-fonte; pelo editor, na raiz
-## do projeto (fora do git).
+## Arquivo de texto com o multiplicador da altura do térreo (modo debug, decisão 0040). Fica na
+## pasta do executável, para ser editado sem o código-fonte; pelo editor, o multiplicador vem do
+## `LighthouseHeightOverride`, e o arquivo não é lido.
 
 const FILE_NAME := "lighthouse_debug.txt"
 const KEY := "ground_floor_height_scale"
@@ -17,10 +17,8 @@ ground_floor_height_scale=1.0
 """
 
 
-## Devolve o caminho do arquivo: na raiz do projeto pelo editor, na pasta do executável fora dele.
+## Devolve o caminho do arquivo, na pasta do executável.
 static func path() -> String:
-	if OS.has_feature("editor"):
-		return ProjectSettings.globalize_path("res://").path_join(FILE_NAME)
 	return OS.get_executable_path().get_base_dir().path_join(FILE_NAME)
 
 
