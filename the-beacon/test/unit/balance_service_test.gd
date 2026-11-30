@@ -1,10 +1,12 @@
 extends GdUnitTestSuite
 ## Tabelas por noite pelo BalanceService: arquivo do projeto, falta de arquivo, cache entre
-## recargas, gravação, descarte e cópia local do executável exportado.
+## recargas, gravação, descarte e cópia local ao lado do executável exportado (um arquivo com
+## todas as dificuldades).
 
 const SERVICE_SCRIPT := "res://autoload/balance_service.gd"
 const TEST_DIR := "user://balance_service_test"
 const LOCAL_TEST_DIR := "user://balance_service_test_local"
+const LOCAL_TEST_FILE := "user://balance_service_test_local/balance_debug.json"
 
 var _service: Node
 
@@ -13,7 +15,7 @@ func before_test() -> void:
 	DirAccess.make_dir_recursive_absolute(TEST_DIR)
 	_service = auto_free(load(SERVICE_SCRIPT).new())
 	_service.project_dir = TEST_DIR
-	_service.local_dir = LOCAL_TEST_DIR
+	_service.local_file = LOCAL_TEST_FILE
 	_service.local_copy_enabled = false
 
 
@@ -77,7 +79,7 @@ func test_local_copy_is_saved_and_read_only_when_enabled() -> void:
 	_service.table_for(_easy()).set_value("boat.crossing_seconds", 1, 77.0)
 
 	assert_int(_service.save(&"easy")).is_equal(OK)
-	assert_bool(FileAccess.file_exists(LOCAL_TEST_DIR.path_join("easy.json"))).is_true()
+	assert_bool(FileAccess.file_exists(LOCAL_TEST_FILE)).is_true()
 	assert_str(FileAccess.get_file_as_string(TEST_DIR.path_join("easy.json"))).contains("11.0")
 	_service.discard(&"easy")
 	assert_bool(_service.is_using_local_copy(&"easy")).is_true()
@@ -91,7 +93,42 @@ func test_local_copy_is_saved_and_read_only_when_enabled() -> void:
 	_service.local_copy_enabled = true
 	_service.delete_local_copy(&"easy")
 	assert_bool(_service.is_using_local_copy(&"easy")).is_false()
+	assert_bool(FileAccess.file_exists(LOCAL_TEST_FILE)).is_false()
 	assert_float(_service.config_for_night(_easy(), 1).boat.crossing_seconds).is_equal(11.0)
+
+
+func test_local_copy_keeps_one_entry_per_difficulty() -> void:
+	var medium: DifficultyConfig = load("res://config/difficulties/medium.tres")
+	_service.local_copy_enabled = true
+	_service.table_for(_easy()).set_value("boat.crossing_seconds", 1, 81.0)
+	_service.table_for(medium).set_value("boat.crossing_seconds", 1, 82.0)
+
+	assert_int(_service.save(&"easy")).is_equal(OK)
+	assert_int(_service.save(&"medium")).is_equal(OK)
+	_service.discard(&"easy")
+	_service.discard(&"medium")
+	assert_float(_service.config_for_night(_easy(), 1).boat.crossing_seconds).is_equal(81.0)
+	assert_float(_service.config_for_night(medium, 1).boat.crossing_seconds).is_equal(82.0)
+
+	_service.delete_local_copy(&"easy")
+	assert_bool(_service.is_using_local_copy(&"easy")).is_false()
+	assert_bool(_service.is_using_local_copy(&"medium")).is_true()
+	_service.discard(&"medium")
+	assert_float(_service.config_for_night(medium, 1).boat.crossing_seconds).is_equal(82.0)
+
+
+func test_local_text_is_json_with_one_table_row_per_line() -> void:
+	var entries := {
+		"medium": {"version": 1, "nights": 2, "rows": {"a.b": [1.0, 2.0]}},
+		"easy": {"version": 1, "nights": 2, "rows": {"a.b": [3.0, 4.0], "a.c": [true, false]}},
+	}
+
+	var text: String = _service.local_text(entries)
+
+	assert_bool(JSON.parse_string(text) is Dictionary).is_true()
+	assert_dict(JSON.parse_string(text)["easy"]["rows"]).is_equal(entries["easy"]["rows"])
+	assert_int(text.find('"easy"')).is_less(text.find('"medium"'))
+	assert_str(text).contains('"a.c": [true, false]')
 
 
 func test_project_tables_match_the_catalog() -> void:

@@ -1,7 +1,7 @@
 # 0031 — Balanceamento em tabela por noite
 
 - **Data**: 2026-11
-- **Status**: aceita
+- **Status**: aceita; o lugar da cópia local foi substituído pela decisão 0042
 
 ## Contexto
 Cada valor de balanceamento existia uma vez por dificuldade, nos sub-configs do `.tres`. Só a chance dos eventos mudava de noite para noite, por uma fórmula (`chance_increase_per_night`). Os eventos (`config/events/*.tres`) eram compartilhados entre as dificuldades, então um valor de evento valia para as três. O desenvolvedor quer balancear o aumento da dificuldade noite a noite numa tabela por dificuldade, com uma linha por valor e uma coluna por noite, editada no modo debug (`../notes/godmode.txt`, decisão 0024).

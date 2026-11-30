@@ -2,16 +2,17 @@ extends Node
 ## Autoload BalanceService: as tabelas de balanceamento por noite (decisão 0031). Lê a tabela de
 ## cada dificuldade em `config/balance/<id>.json` e a guarda enquanto o jogo estiver aberto, para
 ## que as edições do painel de debug sobrevivam à recarga da cena a cada noite. O painel grava a
-## tabela com `save`: no projeto, rodando pelo editor; numa cópia local em `user://`, no
-## executável de debug exportado, onde o `res://` é só leitura. A cópia local vale por cima da do
-## projeto até ser apagada.
+## tabela com `save`: no projeto, rodando pelo editor; no executável de debug exportado, onde o
+## `res://` é só leitura, numa cópia local ao lado do executável (`LOCAL_FILE_NAME`, decisão
+## 0042), com uma entrada por dificuldade. A cópia local vale por cima da do projeto até ser
+## apagada e só serve à pasta daquele executável.
 
 const PROJECT_DIR := "res://config/balance"
-const LOCAL_DIR := "user://balance"
+const LOCAL_FILE_NAME := "balance_debug.json"
 
-## Pastas das tabelas; os testes trocam por pastas temporárias.
+## Pasta das tabelas do projeto e arquivo da cópia local; os testes trocam por temporários.
 var project_dir: String = PROJECT_DIR
-var local_dir: String = LOCAL_DIR
+var local_file: String = OS.get_executable_path().get_base_dir().path_join(LOCAL_FILE_NAME)
 ## Verdadeiro no executável de debug exportado: lê e grava a cópia local. Rodando pelo editor, o
 ## binário tem a feature "editor" e grava no projeto; um build de release não tem cópia local.
 var local_copy_enabled: bool = OS.is_debug_build() and not OS.has_feature("editor")
@@ -33,7 +34,7 @@ func table_for(difficulty: DifficultyConfig) -> BalanceTable:
 	else:
 		push_warning("Sem tabela de balanceamento em %s; usando os valores do .tres." % path)
 	if is_using_local_copy(difficulty.id):
-		_load_into(table, local_path(difficulty.id))
+		_warn_unknown(table.load_values(_read_local()[str(difficulty.id)]), local_file)
 	_tables[difficulty.id] = table
 	return table
 
@@ -54,21 +55,23 @@ func has_unsaved_changes(difficulty_id: StringName) -> bool:
 	return _unsaved.get(difficulty_id, false)
 
 
-## Grava a tabela da dificuldade em `save_path` e limpa a marca de alterada. Devolve o erro da
-## gravação, ou `ERR_DOES_NOT_EXIST` se a tabela ainda não foi lida.
+## Grava a tabela da dificuldade em `save_path` e limpa a marca de alterada. Na cópia local, troca
+## só a entrada da dificuldade e mantém as outras. Devolve o erro da gravação, ou
+## `ERR_DOES_NOT_EXIST` se a tabela ainda não foi lida.
 func save(difficulty_id: StringName) -> Error:
 	var table: BalanceTable = _tables.get(difficulty_id)
 	if table == null:
 		return ERR_DOES_NOT_EXIST
-	var path: String = save_path(difficulty_id)
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(table.to_json_text())
-	file.close()
-	_unsaved.erase(difficulty_id)
-	return OK
+	var error: Error
+	if local_copy_enabled:
+		var entries: Dictionary = _read_local()
+		entries[str(difficulty_id)] = JSON.parse_string(table.to_json_text())
+		error = _write_text(local_file, local_text(entries))
+	else:
+		error = _write_text(project_path(difficulty_id), table.to_json_text())
+	if error == OK:
+		_unsaved.erase(difficulty_id)
+	return error
 
 
 ## Esquece a tabela da dificuldade e as edições dela: a próxima `table_for` lê o arquivo de novo.
@@ -77,22 +80,27 @@ func discard(difficulty_id: StringName) -> void:
 	_unsaved.erase(difficulty_id)
 
 
-## Diz se a tabela da dificuldade vem da cópia local (executável de debug exportado com uma
-## tabela já salva nele).
+## Diz se a tabela da dificuldade vem da cópia local (executável de debug exportado com a
+## dificuldade no arquivo ao lado dele).
 func is_using_local_copy(difficulty_id: StringName) -> bool:
-	return local_copy_enabled and FileAccess.file_exists(local_path(difficulty_id))
+	return local_copy_enabled and _read_local().get(str(difficulty_id)) is Dictionary
 
 
-## Apaga a cópia local da dificuldade e as edições dela: a próxima `table_for` lê só o projeto.
+## Tira a dificuldade da cópia local (apaga o arquivo se ela era a última) e esquece as edições
+## dela: a próxima `table_for` lê só o projeto.
 func delete_local_copy(difficulty_id: StringName) -> void:
-	if FileAccess.file_exists(local_path(difficulty_id)):
-		DirAccess.remove_absolute(local_path(difficulty_id))
+	var entries: Dictionary = _read_local()
+	if entries.erase(str(difficulty_id)):
+		if entries.is_empty():
+			DirAccess.remove_absolute(local_file)
+		else:
+			_write_text(local_file, local_text(entries))
 	discard(difficulty_id)
 
 
 ## Devolve onde `save` grava a tabela da dificuldade: a cópia local ou o projeto.
 func save_path(difficulty_id: StringName) -> String:
-	return local_path(difficulty_id) if local_copy_enabled else project_path(difficulty_id)
+	return local_file if local_copy_enabled else project_path(difficulty_id)
 
 
 ## Devolve o caminho da tabela da dificuldade no projeto.
@@ -100,15 +108,54 @@ func project_path(difficulty_id: StringName) -> String:
 	return project_dir.path_join("%s.json" % difficulty_id)
 
 
-## Devolve o caminho da cópia local da tabela da dificuldade.
-func local_path(difficulty_id: StringName) -> String:
-	return local_dir.path_join("%s.json" % difficulty_id)
+## Devolve o texto da cópia local com as tabelas dadas pela dificuldade, em ordem alfabética, e
+## uma linha da tabela por linha de texto, como no projeto.
+static func local_text(entries: Dictionary) -> String:
+	var blocks := PackedStringArray()
+	var ids: Array = entries.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var data: Dictionary = entries[id]
+		var rows: Dictionary = data.get("rows", {})
+		var lines := PackedStringArray()
+		for key: Variant in rows:
+			lines.append('\t\t\t"%s": %s' % [key, JSON.stringify(rows[key]).replace(",", ", ")])
+		blocks.append(
+			(
+				'\t"%s": {\n\t\t"version": %d,\n\t\t"nights": %d,\n\t\t"rows": {\n%s\n\t\t}\n\t}'
+				% [id, int(data.get("version", 0)), int(data.get("nights", 0)), ",\n".join(lines)]
+			)
+		)
+	return "{\n%s\n}\n" % ",\n".join(blocks)
 
 
-## Lê o arquivo na tabela e avisa no console cada linha que não foi reconhecida.
+## Lê o arquivo na tabela.
 func _load_into(table: BalanceTable, path: String) -> void:
-	for warning: String in table.load_values(_read_json(path)):
+	_warn_unknown(table.load_values(_read_json(path)), path)
+
+
+## Avisa no console cada linha do arquivo que a tabela não reconheceu.
+func _warn_unknown(warnings: PackedStringArray, path: String) -> void:
+	for warning: String in warnings:
 		push_warning("%s: %s" % [path, warning])
+
+
+## Devolve as tabelas da cópia local pela dificuldade, ou vazio sem arquivo.
+func _read_local() -> Dictionary:
+	if not FileAccess.file_exists(local_file):
+		return {}
+	return _read_json(local_file)
+
+
+## Grava o texto no arquivo, criando a pasta se faltar, e devolve o erro da gravação.
+func _write_text(path: String, text: String) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(text)
+	file.close()
+	return OK
 
 
 ## Devolve o conteúdo do arquivo JSON, ou vazio se não puder ler.

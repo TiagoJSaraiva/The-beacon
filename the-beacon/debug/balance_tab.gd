@@ -3,7 +3,7 @@ extends DebugTab
 ## Aba "Tabela" do painel de debug: a tabela de balanceamento por noite de uma dificuldade
 ## (decisão 0031). A célula da noite em jogo vale na hora; as outras valem quando aquela noite for
 ## jogada. As edições ficam no `BalanceService` até fechar o jogo, e "Salvar" as grava no arquivo
-## (no executável exportado, numa cópia local que dá para apagar daqui).
+## (no executável exportado, numa cópia local ao lado dele que dá para apagar daqui).
 
 ## Campos que os sistemas copiam ao montar a noite: só valem ao recomeçá-la.
 const RESTART_ONLY: Dictionary[String, Array] = {
@@ -88,8 +88,7 @@ func show_difficulty(difficulty: DifficultyConfig) -> void:
 	_grid.build(BalanceService.table_for(difficulty), current_night, _restart_keys())
 	_local_copy_label.visible = BalanceService.is_using_local_copy(difficulty.id)
 	_local_copy_label.text = (
-		"Usando a cópia local: %s"
-		% ProjectSettings.globalize_path(BalanceService.local_path(difficulty.id))
+		"Usando a cópia local: %s" % ProjectSettings.globalize_path(BalanceService.local_file)
 	)
 
 
