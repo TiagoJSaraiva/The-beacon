@@ -15,12 +15,16 @@ extends Node3D
 ## também alcança o mar distante pelo enquadramento, mas não serve para isso.
 @export var shows_boat_route: bool = false
 
+# Pose e campo de visão depois de mirar o alvo, para o modo de câmera do debug voltar a eles.
+var _scene_pose: Transform3D
+var _scene_fov: float
+
 @onready var _viewport: SubViewport = %Viewport
 @onready var _camera: Camera3D = %Camera
 
 
-## Aplica a resolução, o campo de visão e as camadas visíveis, mira o alvo e copia a pose para a
-## câmera dentro do SubViewport.
+## Aplica a resolução, o campo de visão e as camadas visíveis, mira o alvo, copia a pose para a
+## câmera dentro do SubViewport e guarda a pose e o campo de visão da cena.
 func _ready() -> void:
 	_viewport.size = resolution
 	_camera.fov = fov
@@ -29,6 +33,30 @@ func _ready() -> void:
 		look_at(target.global_position)
 	# O SubViewport quebra a herança de transform: a câmera recebe a pose do marcador.
 	_camera.global_transform = global_transform
+	_scene_pose = global_transform
+	_scene_fov = fov
+
+
+## Leva a câmera (o marcador e a câmera do SubViewport) para a pose global `pose`.
+func set_pose(pose: Transform3D) -> void:
+	global_transform = pose
+	_camera.global_transform = pose
+
+
+## Muda o campo de visão vertical, em graus.
+func set_fov(value: float) -> void:
+	fov = value
+	_camera.fov = value
+
+
+## Devolve a pose global de quando a câmera ficou pronta, já mirando o alvo.
+func scene_pose() -> Transform3D:
+	return _scene_pose
+
+
+## Devolve o campo de visão de quando a câmera ficou pronta.
+func scene_fov() -> float:
+	return _scene_fov
 
 
 ## Liga ou desliga a renderização da imagem. Desligada, a câmera guarda a última imagem e não
