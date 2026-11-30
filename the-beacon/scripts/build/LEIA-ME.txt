@@ -1,0 +1,88 @@
+THE BEACON - FERRAMENTAS DE TESTE (versão de debug)
+=====================================================
+
+Este executável é a versão de debug. As ferramentas abaixo só existem nela.
+
+Arquivos desta pasta:
+  TheBeacon.exe          o jogo
+  TheBeacon.console.exe  o mesmo jogo, com uma janela de console ao lado
+                         (mostra avisos e os números que o modo debug escreve)
+  lighthouse_debug.txt   altura do térreo do farol (item 1 abaixo)
+  balance_debug.json     tabela de balanceamento salva pelo painel (item 3 abaixo)
+
+Os arquivos de debug valem só para esta pasta: outra pasta do jogo (outro
+build) tem os seus, e um build novo vem sempre com os valores padrão.
+
+
+1) ALTURA DO TÉRREO DO FAROL
+----------------------------
+Muda a altura do térreo (o andar de baixo). A cabine e tudo acima dela sobem ou
+descem junto. A largura do farol não muda.
+
+Como usar:
+  1. Abra o arquivo "lighthouse_debug.txt", nesta mesma pasta, no Bloco de Notas.
+  2. Mude o número da linha:
+         ground_floor_height_scale=1.0
+     1.0 é a altura normal (10,8 m). Exemplos:
+         1.5  -> térreo 50% mais alto (16,2 m)
+         2.0  -> térreo com o dobro da altura (21,6 m)
+         0.85 -> térreo um pouco mais baixo
+     Pode usar ponto ou vírgula (1.5 ou 1,5).
+  3. Salve o arquivo.
+  4. No jogo, comece uma noite. Se já estiver numa noite, aperte Y (painel de
+     debug), vá na aba "Noite" e clique em "Recomeçar a noite". O arquivo é
+     lido toda vez que uma noite começa.
+
+O que acontece:
+  - A escada em caracol é refeita sozinha e termina sempre no mesmo lugar, embaixo
+    do alçapão.
+  - Se ela ficar íngreme demais (mais de 30 graus), ganha mais uma volta
+    completa. Isso começa por volta de 2.1.
+  - Limites: o mínimo é cerca de 0.79 (abaixo disso a escada ficaria rasa
+    demais) e o máximo é 3.0. Um valor fora dos limites é trocado pelo limite
+    mais próximo.
+  - Com a altura mudada, a primeira linha do topo do painel (Y) mostra a altura
+    usada, as voltas e a inclinação da escada. Também avisa se o valor foi
+    travado ou se o arquivo tem algo que não é número (nesse caso vale 1.0).
+  - Se apagar o arquivo, o jogo cria um novo com 1.0 ao abrir.
+
+
+2) MOVER AS CÂMERAS DE SEGURANÇA (as do monitor)
+-------------------------------------------------
+Permite testar outras posições, ângulos e zoom para as câmeras que aparecem no
+monitor da cabine.
+
+Como usar:
+  1. Na cabine, mire o monitor da mesa (de pé ou sentado na cadeira). A câmera
+     controlada é a do canal que está aberto no monitor. Para escolher outra
+     câmera, troque o canal com E antes.
+  2. Aperte U. A imagem da câmera ocupa a tela inteira e o jogador fica parado.
+  3. Controles:
+         W A S D           move a câmera (frente, esquerda, trás, direita)
+         Espaço / Ctrl     sobe / desce
+         Shift (segurando) move mais rápido
+         Setas             giram a câmera (esquerda/direita, cima/baixo)
+         PageUp / PageDown zoom: fecha / abre o campo de visão
+         Backspace         volta a câmera para a posição original
+         U (ou Esc)        sai do modo
+  4. Embaixo da tela aparecem a posição, o giro, a inclinação e o campo de
+     visão (fov) da câmera.
+
+Observações:
+  - A posição testada continua valendo nas noites seguintes, até fechar o jogo.
+    Ao reabrir, as câmeras voltam às posições originais.
+  - Para passar uma posição boa ao desenvolvedor, anote os números que
+    aparecem embaixo da tela (posição, giro, inclinação, fov e "alvo").
+  - Mover as câmeras do mar também muda quais barcos o rádio "ouve": o rádio
+    usa o que a câmera do canal aberto enxerga.
+
+
+3) TABELA DE BALANCEAMENTO (balance_debug.json)
+-----------------------------------------------
+É onde fica a tabela de balanceamento por noite (painel Y, aba "Tabela"), com
+uma parte para cada dificuldade. O build já vem com os valores padrão.
+  - "Salvar" na aba grava a dificuldade mostrada neste arquivo; ao reabrir o
+    jogo desta pasta, ela volta como foi salva.
+  - "Apagar cópia local" tira a dificuldade mostrada do arquivo e volta aos
+    valores do build. Apagar o arquivo inteiro faz o mesmo com todas.
+  - Para passar os valores ao desenvolvedor, envie este arquivo.

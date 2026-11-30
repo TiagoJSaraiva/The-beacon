@@ -30,7 +30,7 @@ autoload/           singletons (cada um com decisão registrada) e as regras pur
 config/             classes de configuração, .tres de dificuldades e eventos e tabelas por noite (balance/)
 tools/              scripts headless de manutenção do jogo
 debug/              modo debug: painel de testes dentro do jogo (decisão 0024)
-scripts/            pipeline de verificação (check.ps1, check-docs.ps1, check-doc-review.ps1, parse_check.gd); tem .gdignore, fora do res://
+scripts/            pipeline de verificação (check.ps1, check-docs.ps1, check-doc-review.ps1, parse_check.gd) e de build (build.ps1, write_debug_files.gd, build/LEIA-ME.txt); tem .gdignore, fora do res://
 test/unit/          testes de regras puras
 test/scenes/        testes de cena (gdUnit4 scene runner)
 ```
@@ -133,3 +133,6 @@ Texturas de superfície (paredes, pisos, teto e degraus) em `assets/textures/<no
 
 ## Navegação
 Navmesh assada em runtime no `Game`, sem porta e alçapão (decisão 0009), só do interior: o grupo `navigation_source` fica só no `Lighthouse`. A escada de mão liga o patamar à cabine por um `NavigationLink3D` (`LadderLink`, decisão 0026). `project.godot`: `navigation/3d/default_cell_size` e `default_cell_height` = 0.1.
+
+## Build de debug
+`scripts/build.ps1` (fluxo `buildar`, decisão 0042) gera o build de teste para o patrão: apaga `dist/debug/`, exporta o preset "Windows Desktop" em modo debug (`TheBeacon.exe`, `TheBeacon.console.exe`, `TheBeacon.pck`; log em `dist/export-debug.log`), escreve ao lado do executável os arquivos de debug com os valores do projeto (`lighthouse_debug.txt` e `balance_debug.json`, por `scripts/write_debug_files.gd`), copia `scripts/build/LEIA-ME.txt`, abre o executável sem janela por 200 quadros (reprova com erro de script) e compacta a pasta em `dist/TheBeacon-debug-AAAA-MM-DD.zip`, com os arquivos na raiz. `dist/` fica fora do git.
