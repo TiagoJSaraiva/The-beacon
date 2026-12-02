@@ -1,7 +1,8 @@
 class_name FigureheadSpawnRules
 extends RefCounted
 ## Onde uma carranca pode surgir (puro): só nas áreas do farol tomadas pelo nevoeiro, fora
-## do campo de visão do jogador e longe dele, para os pontos não serem decoráveis.
+## do campo de visão do jogador e longe dele, para os pontos não serem decoráveis, e só no chão
+## por onde se anda, ligado à porta pela navmesh.
 
 enum Area { GROUND_FLOOR, STAIRS, CABIN }
 
@@ -40,3 +41,10 @@ static func is_hidden_and_far(
 	if to_point.length() < min_distance:
 		return false
 	return rad_to_deg(forward.angle_to(to_point)) > view_half_angle_degrees
+
+
+## Diz se o caminho da navmesh de um ponto até a âncora (um ponto do chão, como a porta de dentro)
+## chega nela, a até `tolerance`: a navmesh também cobre ilhas soltas, como o telhado do farol e o
+## topo das máquinas, de onde o caminho para antes. `path` vazio não chega.
+static func reaches_anchor(path: PackedVector3Array, anchor: Vector3, tolerance: float) -> bool:
+	return not path.is_empty() and path[path.size() - 1].distance_to(anchor) <= tolerance

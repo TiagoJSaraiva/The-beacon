@@ -18,11 +18,15 @@ signal player_knocked_down(seconds: float)
 @export var view_half_angle_degrees: float = 60.0
 ## Pontos aleatórios testados por tentativa de surgir.
 @export var spawn_attempts: int = 12
+## Distância máxima, em metros, entre o fim do caminho de um ponto até a âncora e a âncora, para o
+## ponto contar como chão ligado ao resto do farol.
+@export var anchor_reach_tolerance: float = 0.5
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var tracker: FigureheadTracker = FigureheadTracker.new(FigureheadConfig.new())
 
 var _player: Player
+var _anchor: Vector3 = Vector3.ZERO
 var _stage: FogStage.Stage = FogStage.Stage.NONE
 var _figureheads: Array[Figurehead] = []
 
@@ -48,9 +52,11 @@ func configure(config: FigureheadConfig) -> void:
 	tracker = FigureheadTracker.new(config)
 
 
-## Recebe o jogador. Antes disso, nada acontece.
-func setup(player: Player) -> void:
+## Recebe o jogador e a âncora, um ponto do chão do farol (a porta de dentro): só surge em pontos
+## com caminho até ela. Antes disso, nada acontece.
+func setup(player: Player, anchor: Vector3) -> void:
 	_player = player
+	_anchor = anchor
 
 
 ## Guarda o estágio e dissolve as carrancas cuja área saiu do nevoeiro, liberando a vaga na hora.
@@ -111,11 +117,12 @@ func _update(figurehead: Figurehead, delta: float) -> void:
 		figurehead.jump_at(_player.global_position)
 
 
-## Testa pontos aleatórios da navmesh até achar um no nevoeiro, escondido e longe. Sem nenhum,
-## não surge neste passo.
+## Testa pontos aleatórios da navmesh até achar um no nevoeiro, escondido, longe e com caminho até
+## a âncora (fora do telhado e do topo das máquinas). Sem nenhum, não surge neste passo.
 func _try_spawn() -> void:
 	var map: RID = _player.get_world_3d().navigation_map
 	var eye: Transform3D = _player.eye_transform()
+	var anchor: Vector3 = NavigationServer3D.map_get_closest_point(map, _anchor)
 	for _attempt: int in spawn_attempts:
 		var point: Vector3 = NavigationServer3D.map_get_random_point(map, 1, true)
 		var area: FigureheadSpawnRules.Area = FigureheadSpawnRules.area_for_height(
@@ -130,6 +137,10 @@ func _try_spawn() -> void:
 			view_half_angle_degrees,
 			tracker.config.min_spawn_distance
 		):
+			continue
+		# Por último: o caminho é a checagem mais cara.
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(map, point, anchor, true)
+		if not FigureheadSpawnRules.reaches_anchor(path, anchor, anchor_reach_tolerance):
 			continue
 		_spawn(point, area)
 		return

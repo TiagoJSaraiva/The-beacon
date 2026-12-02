@@ -32,5 +32,14 @@ func test_point_must_be_out_of_view_and_far() -> void:
 	assert_bool(_hidden_and_far(Vector3(1, 0, -8))).is_false()
 
 
+func test_point_must_reach_the_anchor() -> void:
+	var anchor := Vector3(3.0, 0.0, -4.0)
+	var arrives := PackedVector3Array([Vector3(0, 0, 0), Vector3(2.8, 0.0, -3.9)])
+	var stops_short := PackedVector3Array([Vector3(1, 14, 1), Vector3(1.5, 14, 1.2)])
+	assert_bool(FigureheadSpawnRules.reaches_anchor(arrives, anchor, 0.5)).is_true()
+	assert_bool(FigureheadSpawnRules.reaches_anchor(stops_short, anchor, 0.5)).is_false()
+	assert_bool(FigureheadSpawnRules.reaches_anchor(PackedVector3Array(), anchor, 0.5)).is_false()
+
+
 func _hidden_and_far(point: Vector3) -> bool:
 	return FigureheadSpawnRules.is_hidden_and_far(point, Vector3.ZERO, Vector3.FORWARD, 60.0, 6.0)

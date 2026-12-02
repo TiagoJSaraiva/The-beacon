@@ -77,7 +77,8 @@ func _configure_systems() -> void:
 	_drowned.configure(night_config.drowned)
 	_drowned.setup(_lighthouse, _player)
 	_figurehead.configure(night_config.figurehead)
-	_figurehead.setup(_player)
+	# A porta de dentro é chão ligado a todo o interior: a âncora do surgimento das carrancas.
+	_figurehead.setup(_player, _lighthouse.drowned_entry_point())
 	_tutorial.setup(
 		night_config.tutorial_enabled,
 		_night_director,
