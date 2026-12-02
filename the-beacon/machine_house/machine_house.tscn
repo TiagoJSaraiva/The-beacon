@@ -87,14 +87,14 @@ hands_rule = 1
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ReplacePoint" unique_id=384626842]
 shape = SubResource("BoxShape3D_replace")
 
-[node name="RepairPoint" type="Area3D" parent="." unique_id=1575071566]
+[node name="RepairPoint" type="Area3D" parent="Housing" unique_id=1575071566]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0.5)
 script = ExtResource("2_interactable")
 mode = 1
 hands_rule = 1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RepairPoint" unique_id=835562368]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Housing/RepairPoint" unique_id=835562368]
 shape = SubResource("BoxShape3D_repair")
 
 [node name="BrokenLight" type="OmniLight3D" parent="." unique_id=1651121397]
@@ -125,7 +125,7 @@ script = ExtResource("3_loop")
 
 [node name="HousingOutline" type="Node" parent="." node_paths=PackedStringArray("interactable", "target")]
 script = ExtResource("9_outline")
-interactable = NodePath("../RepairPoint")
+interactable = NodePath("../Housing/RepairPoint")
 target = NodePath("../Housing/Model")
 
 [node name="LampDoorOutline" type="Node" parent="." node_paths=PackedStringArray("interactable", "target")]
@@ -134,4 +134,4 @@ interactable = NodePath("../ReplacePoint")
 target = NodePath("../LampDoor")
 
 [connection signal="hold_completed" from="ReplacePoint" to="." method="_on_replace_point_hold_completed"]
-[connection signal="hold_completed" from="RepairPoint" to="." method="_on_repair_point_hold_completed"]
+[connection signal="hold_completed" from="Housing/RepairPoint" to="." method="_on_repair_point_hold_completed"]
