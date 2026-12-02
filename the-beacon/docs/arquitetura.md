@@ -97,7 +97,7 @@ Teclado por tecla física (independe do layout) e controle no padrão Xbox (bot�
 | `drop_item` | R | B |
 | `pause` | Esc | Start |
 | `debug_menu` | Y (só com o modo debug, decisão 0024) | — |
-| `debug_camera` | U: entra e sai do modo de câmera mirando o monitor (só com o modo debug, decisão 0041) | — |
+| `debug_camera` | U: entra e sai do modo de câmera mirando o monitor (só com o modo debug, decisão 0041); dentro do modo, `interact` (E) troca de câmera | — |
 | `debug_camera_down` / `debug_camera_reset` | Ctrl / Backspace (modo de câmera) | — |
 | `debug_camera_look_left` / `_right` / `_up` / `_down` | Setas (modo de câmera) | — |
 | `debug_camera_zoom_in` / `_out` | PageUp / PageDown (modo de câmera) | — |

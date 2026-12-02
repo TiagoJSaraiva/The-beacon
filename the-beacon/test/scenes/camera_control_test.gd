@@ -37,6 +37,22 @@ func test_u_on_the_monitor_takes_the_open_channel_camera() -> void:
 	runner.simulate_action_release("move_forward")
 	assert_float(camera.global_position.distance_to(start)).is_greater(0.2)
 
+	# E passa ao próximo canal sem sair do modo, e andar move a câmera nova.
+	var channel: int = lighthouse.monitor.channels.current
+	await _tap(runner, "interact")
+	assert_bool(control.active).is_true()
+	assert_int(lighthouse.monitor.channels.current).is_not_equal(channel)
+	var next_camera: SecurityCamera = exterior.channel_cameras()[
+		lighthouse.monitor.channels.current
+	]
+	var moved_before: Vector3 = camera.global_position
+	var next_start: Vector3 = next_camera.global_position
+	runner.simulate_action_press("move_forward")
+	await runner.simulate_frames(20)
+	runner.simulate_action_release("move_forward")
+	assert_float(next_camera.global_position.distance_to(next_start)).is_greater(0.2)
+	assert_float(camera.global_position.distance_to(moved_before)).is_less(0.01)
+
 	await _tap(runner, "debug_camera")
 	assert_bool(control.active).is_false()
 	assert_bool(player.interaction.input_enabled).is_true()

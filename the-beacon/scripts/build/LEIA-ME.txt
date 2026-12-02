@@ -54,8 +54,8 @@ monitor da cabine.
 
 Como usar:
   1. Na cabine, mire o monitor da mesa (de pé ou sentado na cadeira). A câmera
-     controlada é a do canal que está aberto no monitor. Para escolher outra
-     câmera, troque o canal com E antes.
+     controlada é a do canal que está aberto no monitor. Dentro do modo, E
+     passa para a câmera do próximo canal.
   2. Aperte U. A imagem da câmera ocupa a tela inteira e o jogador fica parado.
   3. Controles:
          W A S D           move a câmera (frente, esquerda, trás, direita)
@@ -64,6 +64,7 @@ Como usar:
          Setas             giram a câmera (esquerda/direita, cima/baixo)
          PageUp / PageDown zoom: fecha / abre o campo de visão
          Backspace         volta a câmera para a posição original
+         E                 troca para a câmera do próximo canal
          U (ou Esc)        sai do modo
   4. Embaixo da tela aparecem a posição, o giro, a inclinação e o campo de
      visão (fov) da câmera.

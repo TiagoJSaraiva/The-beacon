@@ -4,9 +4,10 @@ extends CanvasLayer
 ## mesa, `debug_camera` (U) pega a câmera do canal aberto: o jogador fica travado e a imagem dela
 ## aparece grande na tela. As ações de andar movem a câmera no plano em que ela olha, `jump` e
 ## `debug_camera_down` sobem e descem, `sprint` acelera, as setas giram, PageUp e PageDown mudam o
-## campo de visão e `debug_camera_reset` volta à pose da cena. U, `pause` ou `ui_cancel` saem e
-## escrevem a pose no console. As poses mudadas valem até fechar o jogo, também nas noites
-## seguintes (`_session_poses`).
+## campo de visão e `debug_camera_reset` volta à pose da cena. `interact` (E) passa o monitor ao
+## próximo canal e pega a câmera dele, sem sair do modo. U, `pause` ou `ui_cancel` saem. Ao sair ou
+## trocar, a pose da câmera largada vai para o console. As poses mudadas valem até fechar o jogo,
+## também nas noites seguintes (`_session_poses`).
 
 ## Pede para travar (true) ou liberar (false) os controles do jogador.
 signal active_changed(active: bool)
@@ -20,7 +21,7 @@ const MIN_FOV := 20.0
 const MAX_FOV := 120.0
 const KEYS_HINT := (
 	"WASD anda · Espaço/Ctrl sobe/desce · Shift rápido · setas giram · PageUp/PageDown fov"
-	+ " · Backspace volta à cena · U sai"
+	+ " · Backspace volta à cena · E troca a câmera · U sai"
 )
 
 ## Pose e campo de visão de cada câmera mudada nesta execução do jogo, pelo nome do nó.
@@ -80,7 +81,8 @@ func _process(delta: float) -> void:
 
 
 ## Fora do modo, U com o monitor em foco entra; dentro dele, U, `pause` ou `ui_cancel` saem,
-## `debug_camera_reset` volta à pose da cena e `debug_menu` é ignorado. Só no modo debug.
+## `interact` troca para a câmera do próximo canal, `debug_camera_reset` volta à pose da cena e
+## `debug_menu` é ignorado. Só no modo debug.
 func _unhandled_input(event: InputEvent) -> void:
 	if not DebugMode.is_active():
 		return
@@ -99,6 +101,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_menu"):
 		# Abrir e fechar o painel liberaria o jogador com o modo ainda ligado.
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		_switch_to_next_channel()
 	elif event.is_action_pressed("debug_camera_reset"):
 		get_viewport().set_input_as_handled()
 		_camera.set_pose(_camera.scene_pose())
@@ -111,9 +116,7 @@ func start(camera: SecurityCamera) -> void:
 	if active:
 		return
 	active = true
-	_camera = camera
-	_view.texture = camera.get_feed()
-	camera.set_live(true)
+	_take(camera)
 	visible = true
 	set_process(true)
 	active_changed.emit(true)
@@ -127,12 +130,33 @@ func stop() -> void:
 	active = false
 	set_process(false)
 	visible = false
-	_session_poses[_camera.name] = _camera.global_transform
-	_session_fovs[_camera.name] = _camera.fov
-	print(CameraNudgeRules.describe(_camera.name, _camera.global_transform, _camera.fov))
+	_remember_pose()
 	exterior.show_live_channel(lighthouse.monitor.channels.live_channel())
 	_camera = null
 	active_changed.emit(false)
+
+
+## Passa a controlar `camera`: mostra a imagem dela e a deixa renderizando.
+func _take(camera: SecurityCamera) -> void:
+	_camera = camera
+	_view.texture = camera.get_feed()
+	camera.set_live(true)
+
+
+## Guarda a pose e o campo de visão da câmera controlada para as próximas noites e os escreve no
+## console.
+func _remember_pose() -> void:
+	_session_poses[_camera.name] = _camera.global_transform
+	_session_fovs[_camera.name] = _camera.fov
+	print(CameraNudgeRules.describe(_camera.name, _camera.global_transform, _camera.fov))
+
+
+## Guarda a pose da câmera atual, passa o monitor ao próximo canal (ele avisa a câmera que deve
+## renderizar) e pega a câmera desse canal.
+func _switch_to_next_channel() -> void:
+	_remember_pose()
+	lighthouse.monitor.next_channel()
+	_take(exterior.channel_cameras()[lighthouse.monitor.channels.current])
 
 
 ## Devolve a câmera do canal aberto se o jogador mira o monitor; senão, null. Com os controles
