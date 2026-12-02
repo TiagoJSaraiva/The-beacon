@@ -3,27 +3,38 @@ extends CanvasLayer
 ## HUD mínima: hotkey de interação, barra de progresso e texto do tutorial (GDD 1.2.21 e
 ## 9.1), mais os efeitos de tela causados por eventos, que não são informação de estado:
 ## cegueira e borda vermelha. A tecla de interagir e as marcações `{ação}` do tutorial
-## mostram a tecla atual (decisão 0018) do último dispositivo usado.
+## mostram a tecla atual (decisão 0018) do último dispositivo usado. A tecla de interagir tem um
+## traço preto em volta (`ui/hud/prompt_stroke.gdshader`), para ser lida sobre fundo claro.
+
+## Pixels a mais na margem do traço, para a borda suavizada não ser cortada.
+const PROMPT_MARGIN_SLACK := 2.0
 
 @export var blind_fade_seconds: float = 0.6
 ## Inclinação do analógico a partir da qual a HUD passa a mostrar os botões do controle.
 @export var joypad_switch_deadzone: float = 0.5
+## Grossura do traço preto em volta da tecla de interagir, em pixels (0 = sem traço).
+@export_range(0.0, 12.0, 0.5) var prompt_stroke_px: float = 3.0
+## Desfoque da borda de fora do traço, em pixels (0 = borda nítida).
+@export_range(0.0, 12.0, 0.5) var prompt_stroke_blur_px: float = 1.0
 
 var _blind_tween: Tween
 var _using_joypad: bool = false
 var _tutorial_template: String = ""
 
 @onready var _prompt: Label = %Prompt
+@onready var _prompt_group: CanvasGroup = %PromptGroup
 @onready var _hold_bar: ProgressBar = %HoldBar
 @onready var _blindness: ColorRect = %Blindness
 @onready var _hurt_border: Panel = %HurtBorder
 @onready var _tutorial_text: Label = %TutorialText
 
 
-## Passa a acompanhar as mudanças de teclas e mostra as atuais.
+## Passa a acompanhar as mudanças de teclas, mostra as atuais e aplica o traço da tecla de
+## interagir.
 func _ready() -> void:
 	Settings.changed.connect(_refresh_texts)
 	_refresh_texts()
+	set_prompt_stroke(prompt_stroke_px, prompt_stroke_blur_px)
 
 
 ## Detecta o último dispositivo usado e, ao trocar, atualiza as teclas mostradas.
@@ -44,7 +55,20 @@ func _input(event: InputEvent) -> void:
 
 ## Mostra ou esconde a tecla de interagir.
 func show_prompt(visible_now: bool) -> void:
-	_prompt.visible = visible_now
+	_prompt_group.visible = visible_now
+
+
+## Muda a grossura e o desfoque do traço da tecla de interagir, em pixels (o painel de debug usa
+## isto ao vivo). Valores negativos valem 0.
+func set_prompt_stroke(stroke_px: float, blur_px: float) -> void:
+	prompt_stroke_px = maxf(stroke_px, 0.0)
+	prompt_stroke_blur_px = maxf(blur_px, 0.0)
+	var material := _prompt_group.material as ShaderMaterial
+	material.set_shader_parameter("stroke_px", prompt_stroke_px)
+	material.set_shader_parameter("blur_px", prompt_stroke_blur_px)
+	# O CanvasGroup só desenha a área dos filhos mais esta margem: ela precisa caber o traço
+	# inteiro, com o desfoque.
+	_prompt_group.fit_margin = ceilf(prompt_stroke_px + prompt_stroke_blur_px) + PROMPT_MARGIN_SLACK
 
 
 ## Atualiza a barra de progresso (0 a 1) e a mostra só com a interação ativa.
