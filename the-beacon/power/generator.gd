@@ -14,19 +14,25 @@ signal fuel_ratio_changed(ratio: float)
 @export var feed: GeneratorState.Feed = GeneratorState.Feed.FUEL
 ## Boca de combustível com medidor. Só o gerador abastecido com o galão tem uma.
 @export var fuel_inlet: FuelInlet
+## Modelo com partes emissivas (luzes do painel), que apagam com o gerador parado.
+@export var emissive_model: Node3D
 
 var state: GeneratorState
 
 var _was_running: bool = false
 var _last_fuel_ratio: float = -1.0
+var _emission: EmissionToggle
 
 @onready var _hum: LoopingSound = %Hum
 
 
-## Cria o estado com valores padrão e avisa se o papel por combustível ficou sem boca.
+## Cria o estado com valores padrão, guarda as partes emissivas do modelo e avisa se o papel por
+## combustível ficou sem boca.
 func _ready() -> void:
 	if feed == GeneratorState.Feed.FUEL and fuel_inlet == null:
 		push_warning("%s: gerador por combustível sem FuelInlet; o galão não o abastece." % name)
+	if emissive_model != null:
+		_emission = EmissionToggle.new(emissive_model)
 	# Valores padrão até o configure(): o farol consulta o estado logo ao montar.
 	state = GeneratorState.new(PowerConfig.new(), feed)
 	_was_running = state.is_running()
@@ -67,8 +73,8 @@ func set_in_use(in_use: bool) -> void:
 	_refresh()
 
 
-## Atualiza medidor e zumbido, emite `power_changed` só quando a energia muda e
-## `fuel_ratio_changed` só quando o nível muda.
+## Atualiza medidor, zumbido e as luzes do painel, emite `power_changed` só quando a energia muda
+## e `fuel_ratio_changed` só quando o nível muda.
 func _refresh() -> void:
 	var ratio: float = state.fuel_ratio()
 	if fuel_inlet != null:
@@ -77,8 +83,11 @@ func _refresh() -> void:
 		_last_fuel_ratio = ratio
 		fuel_ratio_changed.emit(ratio)
 	var running: bool = state.is_running()
-	# O de emergência só faz barulho quando está de fato alimentando o farol.
-	_hum.set_active(running and (feed == GeneratorState.Feed.HOSE or state.in_use))
+	# O de emergência só faz barulho (e acende o painel) quando está de fato alimentando o farol.
+	var working: bool = running and (feed == GeneratorState.Feed.HOSE or state.in_use)
+	_hum.set_active(working)
+	if _emission != null:
+		_emission.set_lit(working)
 	if running != _was_running:
 		_was_running = running
 		power_changed.emit(running)

@@ -9,8 +9,9 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.19, 1.03, 1.18)
 
-[node name="MainGenerator" type="Node3D" unique_id=1563230636]
+[node name="MainGenerator" type="Node3D" node_paths=PackedStringArray("emissive_model") unique_id=1563230636]
 script = ExtResource("1_generator")
+emissive_model = NodePath("Body/Model")
 feed = 0
 
 [node name="Body" type="StaticBody3D" parent="." unique_id=3118888]

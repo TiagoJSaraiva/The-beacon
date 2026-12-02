@@ -161,13 +161,35 @@ func test_ground_and_stair_lights_go_out_when_the_hose_bursts() -> void:
 	assert_int(lower.size()).is_greater(0)
 	assert_int(upper.size()).is_greater(0)
 	assert_bool(lower.all(func(light: Node) -> bool: return (light as Light3D).visible)).is_true()
+	# As lâmpadas dos modelos e o painel do gerador principal brilham com energia.
+	assert_int(_emissive_surfaces(lighthouse.lower_lights)).is_greater(0)
+	assert_int(_emissive_surfaces(lighthouse.main_generator)).is_greater(0)
 
 	lighthouse.burst_hose()
 	await runner.simulate_frames(2)
 	assert_bool(lighthouse.lower_lights.is_powered()).is_false()
 	assert_bool(lower.any(func(light: Node) -> bool: return (light as Light3D).visible)).is_false()
+	# Sem energia, nada continua brilhando no escuro.
+	assert_int(_emissive_surfaces(lighthouse.lower_lights)).is_equal(0)
+	assert_int(_emissive_surfaces(lighthouse.main_generator)).is_equal(0)
 	# A cabine segue iluminada (o que acontece com ela sem combustível é pendência do patrão).
 	assert_bool(upper.all(func(light: Node) -> bool: return (light as Light3D).visible)).is_true()
+
+
+## Conta as superfícies visíveis abaixo de `root` cujo material ativo brilha.
+func _emissive_surfaces(root: Node) -> int:
+	var count: int = 0
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if not mesh.is_visible_in_tree():
+			continue
+		for index: int in mesh.get_surface_override_material_count():
+			var material := mesh.get_active_material(index) as BaseMaterial3D
+			if mesh.material_override != null:
+				material = mesh.material_override as BaseMaterial3D
+			if material != null and material.emission_enabled:
+				count += 1
+	return count
 
 
 ## Mira o galão de cima, como o jogador em pé, e usa a tecla de interagir pelo raio real.
