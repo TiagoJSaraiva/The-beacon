@@ -42,7 +42,7 @@ var _was_lit: bool = false
 
 ## Liga os sinais internos (a mangueira, o medidor da cabine, que repete o nível do gerador de
 ## emergência, e as luzes do térreo e da escada, que só têm energia do gerador principal), assenta
-## o galão no slot e calcula o estado inicial do farol.
+## o galão no slot, liberado só com a mangueira já estourada, e calcula o estado inicial do farol.
 func _ready() -> void:
 	fuel_tank.hose_burst.connect(_on_fuel_tank_hose_burst)
 	fuel_tank.hose_restored.connect(_on_fuel_tank_hose_restored)
@@ -60,6 +60,7 @@ func _ready() -> void:
 	machine_house.lamp_replaced.connect(lamp.replace)
 	lamp.burned_changed.connect(_on_lamp_burned_changed)
 	_dock_jerrycan()
+	jerrycan.available = fuel_tank.is_hose_burst
 	_refresh_beam()
 
 
@@ -167,14 +168,18 @@ func _dock_jerrycan() -> void:
 	fuel_tank.slot.hold(jerrycan)
 
 
-## Para de vez o gerador principal quando a mangueira estoura.
+## Para de vez o gerador principal quando a mangueira estoura e libera o galão, que só serve
+## para o gerador de emergência.
 func _on_fuel_tank_hose_burst() -> void:
 	main_generator.set_hose_intact(false)
+	jerrycan.available = true
 
 
-## Devolve a energia ao gerador principal quando a mangueira é refeita (depuração).
+## Devolve a energia ao gerador principal quando a mangueira é refeita (depuração) e volta a
+## bloquear o galão. Se ele estiver na mão ou no chão, continua lá: soltar e devolver seguem livres.
 func _on_fuel_tank_hose_restored() -> void:
 	main_generator.set_hose_intact(true)
+	jerrycan.available = false
 
 
 ## Passa o galão para a mão, do slot ou do chão, e avisa que ele está sendo carregado.

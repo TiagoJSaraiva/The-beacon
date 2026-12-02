@@ -10,9 +10,17 @@ enum Place { SLOT, HAND, WORLD }
 
 var state: JerrycanState = JerrycanState.new(PowerConfig.new().jerrycan_capacity)
 var place: Place = Place.SLOT
+## Só com a mangueira estourada o galão pode ser pegado; antes disso o raio de interação passa
+## por ele, sem tecla nem contorno. Quem decide é o farol.
+var available: bool = false
 
 @onready var _shape: CollisionShape3D = %Shape
 @onready var _pick_point: Interactable = %PickPoint
+
+
+## Faz o ponto de pegar respeitar `available`.
+func _ready() -> void:
+	_pick_point.usable_check = _can_pick_up
 
 
 ## Solto no mundo e apoiado no topo de uma máquina marcada (`PushOffTop`), desliza para a borda
@@ -65,6 +73,11 @@ func _set_solid(solid: bool) -> void:
 	# Pode ser chamado durante a física (raio de interação): adia a troca da colisão.
 	_shape.set_deferred("disabled", not solid)
 	_pick_point.enabled = solid
+
+
+## Diz se o galão pode ser pegado agora, por quem quer que interaja.
+func _can_pick_up(_user: Node3D) -> bool:
+	return available
 
 
 ## Pede para pegar o galão. Quem decide o que acontece é o farol.

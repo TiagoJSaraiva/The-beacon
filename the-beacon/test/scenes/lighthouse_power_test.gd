@@ -55,6 +55,12 @@ func test_jerrycan_goes_from_slot_to_floor_and_back() -> void:
 	await runner.simulate_frames(2)
 	assert_int(jerrycan.place).is_equal(Jerrycan.Place.SLOT)
 
+	# Com a mangueira inteira, o galão não entra em foco.
+	var center: Vector3 = jerrycan.global_position + Vector3.UP * 0.2
+	var eye: Vector3 = center + Vector3(1.2, 1.0, 0.0)
+	assert_object(await RayAim.focus_from(lighthouse, eye, center)).is_null()
+	lighthouse.burst_hose()
+
 	# No slot, o ponto de devolução desativado envolve o galão e não pode bloquear a mira.
 	monitor_signals(lighthouse)
 	await _pick_up_with_ray(runner, lighthouse)
