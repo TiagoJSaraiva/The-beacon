@@ -198,7 +198,7 @@ fog_visuals = NodePath("../World/FogVisuals")
 figurehead = NodePath("../World/FigureheadDirector")
 navigation = NodePath("../World/Navigation")
 
-[node name="DebugPanel" parent="." node_paths=PackedStringArray("world", "night_director", "event_director", "lighthouse", "fog", "fog_visuals", "boats", "drowned", "figurehead", "player", "height_override") instance=ExtResource("27_debug_panel")]
+[node name="DebugPanel" parent="." node_paths=PackedStringArray("world", "night_director", "event_director", "lighthouse", "fog", "fog_visuals", "boats", "drowned", "figurehead", "player", "height_override", "hud") instance=ExtResource("27_debug_panel")]
 unique_name_in_owner = true
 world = NodePath("../World")
 night_director = NodePath("../World/NightDirector")
@@ -211,6 +211,7 @@ drowned = NodePath("../World/DrownedDirector")
 figurehead = NodePath("../World/FigureheadDirector")
 player = NodePath("../World/Player")
 height_override = NodePath("../LighthouseHeightOverride")
+hud = NodePath("../Hud")
 
 [node name="CameraControl" parent="." node_paths=PackedStringArray("player", "lighthouse", "exterior") instance=ExtResource("34_camera_control")]
 unique_name_in_owner = true

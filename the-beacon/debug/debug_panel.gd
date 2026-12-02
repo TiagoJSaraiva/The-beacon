@@ -27,6 +27,8 @@ const NARROW_WIDTH := 480.0
 @export var player: Player
 ## Altura do térreo aplicada na carga da noite (decisão 0040); a linha dela abre o topo.
 @export var height_override: LighthouseHeightOverride
+## HUD do jogo, para a aba Ajustes mudar o traço da tecla de interagir.
+@export var hud: Hud
 
 ## Desligado fora da simulação (fim de noite, morte, vitória). Desligar fecha o painel.
 var enabled: bool = true:
@@ -48,6 +50,7 @@ var _tabs: Array[DebugTab] = []
 @onready var _threats_tab: ThreatsTab = %ThreatsTab
 @onready var _player_tab: PlayerTab = %PlayerTab
 @onready var _lighting_tab: LightingTab = %LightingTab
+@onready var _adjustments_tab: AdjustmentsTab = %AdjustmentsTab
 @onready var _balance_tab: BalanceTab = %BalanceTab
 
 
@@ -62,6 +65,7 @@ func _ready() -> void:
 		_threats_tab,
 		_player_tab,
 		_lighting_tab,
+		_adjustments_tab,
 		_balance_tab,
 	]
 	_pause_check.toggled.connect(_on_pause_check_toggled)
@@ -122,6 +126,7 @@ func setup(
 	_threats_tab.setup(boats, drowned, figurehead)
 	_player_tab.setup(player, lighthouse)
 	_lighting_tab.setup(lighthouse, player)
+	_adjustments_tab.setup(player, lighthouse, hud)
 	_balance_tab.setup(catalog, difficulty, night_config, run.current_night)
 
 

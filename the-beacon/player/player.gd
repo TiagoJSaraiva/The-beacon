@@ -176,6 +176,14 @@ func sit(seat: Transform3D, yaw_limit_degrees: float) -> void:
 	_head.rotation.x = 0.0
 
 
+## Leva o jogador sentado para o assento movido, mantendo a direção do olhar (o painel de debug
+## muda a distância da cadeira à mesa). Em pé, não faz nada.
+func move_seat(seat: Transform3D) -> void:
+	if not is_seated:
+		return
+	global_position = seat.origin
+
+
 ## Derruba o jogador por `seconds`, ou pelo tempo que ainda restar, se for maior: ajoelha, sai da
 ## cadeira e não anda, não pula, não interage nem solta o galão. O olhar e a lanterna continuam
 ## livres. Desligar a interação tira o foco e cancela uma barra em andamento.

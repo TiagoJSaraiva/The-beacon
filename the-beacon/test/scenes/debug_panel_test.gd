@@ -151,3 +151,40 @@ func _press(tab: DebugTab, text: String) -> void:
 			(button as Button).pressed.emit()
 			return
 	fail("Botão não encontrado: " + text)
+
+
+func test_adjustments_tab_moves_the_desk_and_follows_the_seated_player() -> void:
+	var runner := scene_runner(GAME)
+	var player: Player = runner.find_child("Player")
+	var lighthouse: Lighthouse = runner.find_child("Lighthouse")
+	var hud: Hud = runner.find_child("Hud")
+	var tab: AdjustmentsTab = runner.find_child("AdjustmentsTab")
+	await runner.simulate_frames(2)
+	var sliders: Array[Node] = tab.find_children("*", "HSlider", true, false)
+	assert_int(sliders.size()).is_equal(5)
+
+	player.sit(lighthouse.chair.global_transform, 75.0)
+	(sliders[0] as HSlider).value = 1.4
+	(sliders[1] as HSlider).value = 1.2
+	(sliders[2] as HSlider).value = 2.0
+	(sliders[3] as HSlider).value = 6.0
+	(sliders[4] as HSlider).value = 3.0
+	await runner.simulate_frames(2)
+	assert_float(player.seated_head_height).is_equal_approx(1.4, 0.001)
+	assert_float(lighthouse.chair.position.z).is_equal_approx(1.2, 0.001)
+	var seat: Vector3 = lighthouse.chair.global_position
+	(
+		assert_float(
+			Vector2(player.global_position.x - seat.x, player.global_position.z - seat.z).length()
+		)
+		. is_less(0.05)
+	)
+	assert_float(lighthouse.monitor.scale.x).is_equal_approx(2.0, 0.001)
+	assert_float(hud.prompt_stroke_px).is_equal_approx(6.0, 0.001)
+	assert_float(hud.prompt_stroke_blur_px).is_equal_approx(3.0, 0.001)
+	assert_object(AdjustmentsTuning.session).is_not_null()
+
+	_press(tab, "Restaurar padrão")
+	assert_float(lighthouse.chair.position.z).is_equal_approx(0.85, 0.001)
+	assert_float(lighthouse.monitor.scale.x).is_equal_approx(1.4, 0.001)
+	assert_object(AdjustmentsTuning.session).is_null()

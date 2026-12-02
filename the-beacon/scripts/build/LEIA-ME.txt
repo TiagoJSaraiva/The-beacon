@@ -90,3 +90,19 @@ uma parte para cada dificuldade. O build já vem com os valores padrão.
   - "Apagar cópia local" tira a dificuldade mostrada do arquivo e volta aos
     valores do build. Apagar o arquivo inteiro faz o mesmo com todas.
   - Para passar os valores ao desenvolvedor, envie este arquivo.
+
+
+4) AJUSTES DA CABINE E DA TECLA E (painel Y, aba "Ajustes")
+------------------------------------------------------------
+Controles deslizantes que valem na hora, para achar os valores jogando:
+  - Altura da visão sentado (m): a altura dos olhos sentado na cadeira.
+  - Distância da cadeira à mesa (m): do centro da mesa ao centro da
+    cadeira. Sentado, o jogador vai junto com a cadeira.
+  - Escala do monitor (×): o tamanho do monitor da mesa.
+  - Grossura do traço (px) e desfoque do traço (px): o contorno preto da
+    tecla de interagir (o "E" que aparece no meio da tela).
+Observações:
+  - Os valores continuam valendo nas noites seguintes, até fechar o jogo.
+  - Para passar os valores ao desenvolvedor, anote os números ao lado de cada
+    controle ou clique em "Escrever no console" (com o TheBeacon.console.exe).
+  - "Restaurar padrão" volta aos valores do build.
