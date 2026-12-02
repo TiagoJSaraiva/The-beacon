@@ -108,6 +108,24 @@ func test_only_the_emergency_generator_takes_the_jerrycan() -> void:
 	assert_float(lighthouse.emergency_generator.state.fuel).is_equal_approx(15.0, 0.001)
 
 
+func test_pour_point_takes_aim_only_at_the_fuel_cap() -> void:
+	var runner := scene_runner(LIGHTHOUSE)
+	var lighthouse: Lighthouse = runner.scene()
+	await runner.simulate_frames(2)
+	var generator: Generator = lighthouse.emergency_generator
+	var pour_point: Interactable = generator.find_child("PourPoint", true, false)
+	var cap: Vector3 = pour_point.global_position
+	var far_end: Vector3 = generator.to_global(Vector3(0.35, 0.97, 0.0))
+	# Do lado do gerador, longe da casa de máquinas, como o jogador em pé ao lado dele.
+	var side: Vector3 = generator.global_basis.z * 0.8 + Vector3.UP * 0.9
+
+	assert_object(await RayAim.focus_from(lighthouse, cap + side, cap, true)).is_same(pour_point)
+	assert_object(await RayAim.focus_from(lighthouse, far_end + side, far_end, true)).is_null()
+	# Mirando o corpo logo ao lado da tampa, a 0,2 m do centro dela, também não.
+	var beside: Vector3 = cap + generator.global_basis.x * 0.2
+	assert_object(await RayAim.focus_from(lighthouse, beside + side, beside, true)).is_null()
+
+
 func test_cabin_gauge_repeats_the_emergency_generator_fuel() -> void:
 	var runner := scene_runner(LIGHTHOUSE)
 	var lighthouse: Lighthouse = runner.scene()

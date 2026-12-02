@@ -51,3 +51,5 @@ interactable = NodePath("../FuelInlet/PourPoint")
 target = NodePath("../Body/Model")
 
 [connection signal="pour_completed" from="FuelInlet" to="." method="_on_fuel_inlet_pour_completed"]
+
+[editable path="FuelInlet"]
