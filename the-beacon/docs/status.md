@@ -72,6 +72,8 @@
   - Já existiam: troca da lâmpada (portinha da câmara), conserto da casa de máquinas, rádio só tocando com o barco no canal aberto e a cabeça da lâmpada girando.
 
 ## Próximo passo
+**Retorno do tester**: a lista de 12 itens está feita e o build `dist/TheBeacon-debug-2026-12-01.zip` saiu em `c69f840`. Esperar o tester jogar e passar os valores da aba Ajustes (altura sentado, distância da cadeira, escala do monitor, traço do E) para levar à cena (o botão "Escrever no console" diz onde cada um fica).
+
 **Pendente — modelos dos inimigos**: o Afogado e a carranca seguem com o greybox (cápsulas). Os candidatos vistos (Quaternius, OpenGameArt, Retro Spud, Mixamo) não agradaram; o desenvolvedor vai decidir depois. Placeholder pode ter qualquer licença. A carranca não anda (fica parada, pula e se dissolve): um modelo com rig e pose parada basta; o Afogado precisa de andar animado.
 
 Playtest da entrega 2: montar o roteiro a partir da lista abaixo, jogar e balancear, começando pelo monitor, pelo rádio e pelo nevoeiro novos. O painel de debug (Y) leva direto a cada situação e ajusta os valores ao vivo. Em paralelo, seguir trocando o greybox por modelos da lista em `../notes/modelos-link.txt`, pelo fluxo de `arquitetura.md` "Modelos 3D". Também: refatorar o painel de debug a partir do levantamento do que ele cobre (pedido em `../notes/godmode.txt`) e conferir o balanceamento por noite jogando (a curva de dificuldade entre as noites 1 e o fim do plantão) e passar para a tabela os valores que ainda são constantes no código. Depois, áudio final. Para mandar um build ao patrão, `/buildar` gera o zip em `dist/` (`arquitetura.md`, "Build de debug").
