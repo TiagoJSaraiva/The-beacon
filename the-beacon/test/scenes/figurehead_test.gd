@@ -44,8 +44,12 @@ func test_figureheads_only_spawn_on_floor_connected_to_the_door() -> void:
 	config.trigger_range = 0.0
 	director.configure(config)
 
+	monitor_signals(director)
 	fog.start()
 	fog.state.advance = 1.0
+	# Na rodada completa, com a máquina carregada, a navmesh pode demorar a ficar pronta: espera a
+	# primeira aparição antes de contar.
+	await assert_signal(director).wait_until(3000).is_emitted("appeared")
 	await runner.simulate_frames(40)
 	var spawned: Array[Node] = director.find_children("*", "Figurehead", false, false)
 	assert_int(spawned.size()).is_greater(10)
