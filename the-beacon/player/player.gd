@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 
 
 ## Atualiza a derrubada e a altura da cabeça, lê o input e move o corpo, andando ou agarrado na
-## escada de mão. Sentado, não se move: mover ou pular só levanta. Derrubado, ignora andar,
+## escada de mão. Sentado, não se move: só o pulo levanta. Derrubado, ignora andar,
 ## pular e soltar o galão. Em pé no topo de uma máquina marcada, é empurrado para a borda.
 func _physics_process(delta: float) -> void:
 	_update_knockdown(delta)
@@ -113,8 +113,9 @@ func _physics_process(delta: float) -> void:
 		if can_drop and Input.is_action_just_pressed("drop_item"):
 			_request_drop()
 	if is_seated:
-		# Mover ou pular só levanta; o movimento começa no frame seguinte.
-		if not input.is_zero_approx() or jump_pressed:
+		# Só o pulo levanta: quem senta andando ainda segura a tecla de movimento, e ela não pode
+		# tirá-lo da cadeira. O pulo não sai, porque no quadro seguinte ele já não é "just pressed".
+		if jump_pressed:
 			is_seated = false
 		return
 
@@ -161,7 +162,7 @@ func set_carrying(carrying: bool) -> void:
 
 
 ## Senta com os pés em `seat.origin`, de frente para onde o assento aponta. O olhar vira
-## até `yaw_limit_degrees` para cada lado; mover ou pular levanta. Ignorado com o jogador já
+## até `yaw_limit_degrees` para cada lado; só o pulo levanta. Ignorado com o jogador já
 ## sentado, morto ou derrubado.
 func sit(seat: Transform3D, yaw_limit_degrees: float) -> void:
 	if is_seated or is_dead or is_knocked_down:

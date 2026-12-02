@@ -51,19 +51,24 @@ func test_jump_height_is_in_range() -> void:
 	assert_float(player.global_position.y).is_equal_approx(ground, 0.05)
 
 
-func test_sitting_holds_still_and_moving_stands_up() -> void:
+func test_sitting_holds_still_while_moving_and_jump_stands_up() -> void:
 	var runner := scene_runner(LEVEL)
 	var player: Player = runner.find_child("Player")
 	await runner.simulate_frames(10)
 	var seat := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(2.0, 0.0, 1.0))
 
+	# Senta andando: a tecla de movimento continua apertada e não pode levantá-lo.
+	runner.simulate_action_press("move_forward")
+	await runner.simulate_frames(5)
 	player.sit(seat, 75.0)
-	await runner.simulate_frames(10)
+	await runner.simulate_frames(30)
 	assert_bool(player.is_seated).is_true()
 	assert_float(player.global_position.distance_to(seat.origin)).is_less(0.05)
 	assert_float(player.rotation.y).is_equal_approx(PI * 0.5, 0.01)
 
-	runner.simulate_action_press("move_forward")
+	runner.simulate_action_press("jump")
+	await runner.simulate_frames(2)
+	runner.simulate_action_release("jump")
 	await runner.simulate_frames(30)
 	runner.simulate_action_release("move_forward")
 	assert_bool(player.is_seated).is_false()
