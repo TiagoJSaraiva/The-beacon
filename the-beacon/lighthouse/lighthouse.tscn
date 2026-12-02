@@ -213,10 +213,6 @@ use_collision = true
 size = Vector3(0.12, 1, 0.12)
 material = SubResource("StandardMaterial3D_stone")
 
-[node name="CabinFuelGauge" parent="." unique_id=1026488319 instance=ExtResource("29_fuel_gauge")]
-unique_name_in_owner = true
-transform = Transform3D(1.546, 0, 1.2688, 0, 2, 0, -1.2688, 0, 1.546, -3.375, 12.1, -4.296)
-
 [node name="CabinZone" type="Area3D" parent="." unique_id=1107225357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.35, 0)
 collision_layer = 0
@@ -251,6 +247,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.8, 0.05)
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.85)
 
+[node name="CabinFuelGauge" parent="Desk" unique_id=1026488319 instance=ExtResource("29_fuel_gauge")]
+unique_name_in_owner = true
+position = Vector3(-0.75, 0.8, 0.05)
+rotation = Vector3(0, 0.611, 0)
+
 [node name="DrownedTargets" type="Node3D" parent="." unique_id=1056986253]
 
 [node name="DoorInside" type="Marker3D" parent="DrownedTargets" unique_id=1668177117]
@@ -269,7 +270,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 8.7, 0.1)
 unique_name_in_owner = true
 script = ExtResource("31_height")
 shell_polygons = [NodePath("../Shell/Outer"), NodePath("../Shell/Inner")]
-raised_nodes = [NodePath("../UpperFloor"), NodePath("../Roof"), NodePath("../LadderLanding"), NodePath("../Ladder"), NodePath("../LadderLink"), NodePath("../WallClock"), NodePath("../InteriorLights/UpperLights"), NodePath("../LighthouseLamp"), NodePath("../BeamControl"), NodePath("../LeverPost"), NodePath("../CabinFuelGauge"), NodePath("../CabinZone"), NodePath("../Desk"), NodePath("../DrownedTargets/TrapdoorBelow")]
+raised_nodes = [NodePath("../UpperFloor"), NodePath("../Roof"), NodePath("../LadderLanding"), NodePath("../Ladder"), NodePath("../LadderLink"), NodePath("../WallClock"), NodePath("../InteriorLights/UpperLights"), NodePath("../LighthouseLamp"), NodePath("../BeamControl"), NodePath("../LeverPost"), NodePath("../CabinZone"), NodePath("../Desk"), NodePath("../DrownedTargets/TrapdoorBelow")]
 wall_nodes_scaled = [NodePath("../Shell/DoorHole2"), NodePath("../Shell/DoorHole3"), NodePath("../InteriorLights/LowerLights/StairsLow"), NodePath("../InteriorLights/LowerLights/StairsHigh")]
 wall_nodes_kept = [NodePath("../InteriorLights/LowerLights/GroundA"), NodePath("../InteriorLights/LowerLights/GroundB"), NodePath("../InteriorLights/LowerLights/GroundC"), NodePath("../InteriorLights/LowerLights/GroundD")]
 stairs = NodePath("../SpiralStaircase")

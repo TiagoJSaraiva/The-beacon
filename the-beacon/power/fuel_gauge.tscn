@@ -2,33 +2,133 @@
 
 [ext_resource type="Script" path="res://power/fuel_gauge.gd" id="1_gauge"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
-albedo_color = Color(0.05, 0.05, 0.05, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bezel"]
+albedo_color = Color(0.08, 0.08, 0.08, 1)
+metallic = 0.7
+roughness = 0.4
 
-[sub_resource type="BoxMesh" id="BoxMesh_frame"]
-material = SubResource("StandardMaterial3D_frame")
-size = Vector3(0.09, 0.32, 0.02)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_face"]
+albedo_color = Color(0.92, 0.88, 0.75, 1)
+roughness = 0.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fill"]
-albedo_color = Color(0.9, 0.7, 0.1, 1)
-emission_enabled = true
-emission = Color(0.9, 0.7, 0.1, 1)
-emission_energy_multiplier = 0.6
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mark"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_fill"]
-material = SubResource("StandardMaterial3D_fill")
-size = Vector3(0.05, 0.28, 0.02)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_red"]
+albedo_color = Color(0.8, 0.1, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = SubResource("StandardMaterial3D_bezel")
+size = Vector3(0.24, 0.02, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tick"]
+material = SubResource("StandardMaterial3D_mark")
+size = Vector3(0.004, 0.018, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tick_red"]
+material = SubResource("StandardMaterial3D_red")
+size = Vector3(0.004, 0.018, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_needle"]
+material = SubResource("StandardMaterial3D_red")
+size = Vector3(0.005, 0.072, 0.002)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
+material = SubResource("StandardMaterial3D_bezel")
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.008
 
 [node name="FuelGauge" type="Node3D"]
 script = ExtResource("1_gauge")
 
-[node name="Frame" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_frame")
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01, 0)
+mesh = SubResource("BoxMesh_base")
 
-[node name="GaugePivot" type="Node3D" parent="."]
+[node name="Dial" type="Node3D" parent="."]
+position = Vector3(0, 0.04, 0)
+rotation = Vector3(-0.349, 0, 0)
+
+[node name="Bezel" type="CSGCylinder3D" parent="Dial"]
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.11
+height = 0.025
+sides = 48
+material = SubResource("StandardMaterial3D_bezel")
+
+[node name="CutBottom" type="CSGBox3D" parent="Dial/Bezel"]
+operation = 2
+position = Vector3(0, 0, 0.075)
+size = Vector3(0.3, 0.1, 0.12)
+
+[node name="Face" type="CSGCylinder3D" parent="Dial"]
+position = Vector3(0, 0, 0.0135)
+rotation = Vector3(1.5708, 0, 0)
+radius = 0.098
+height = 0.002
+sides = 48
+material = SubResource("StandardMaterial3D_face")
+
+[node name="CutBottom" type="CSGBox3D" parent="Dial/Face"]
+operation = 2
+position = Vector3(0, 0, 0.07)
+size = Vector3(0.3, 0.1, 0.11)
+
+[node name="Marks" type="Node3D" parent="Dial"]
+position = Vector3(0, 0, 0.0155)
+
+[node name="Empty" type="MeshInstance3D" parent="Dial/Marks"]
+position = Vector3(-0.0705, 0.0257, 0)
+rotation = Vector3(0, 0, 1.2217)
+mesh = SubResource("BoxMesh_tick_red")
+
+[node name="Quarter" type="MeshInstance3D" parent="Dial/Marks"]
+position = Vector3(-0.043, 0.0614, 0)
+rotation = Vector3(0, 0, 0.6109)
+mesh = SubResource("BoxMesh_tick")
+
+[node name="Half" type="MeshInstance3D" parent="Dial/Marks"]
+position = Vector3(0, 0.075, 0)
+mesh = SubResource("BoxMesh_tick")
+
+[node name="ThreeQuarters" type="MeshInstance3D" parent="Dial/Marks"]
+position = Vector3(0.043, 0.0614, 0)
+rotation = Vector3(0, 0, -0.6109)
+mesh = SubResource("BoxMesh_tick")
+
+[node name="Full" type="MeshInstance3D" parent="Dial/Marks"]
+position = Vector3(0.0705, 0.0257, 0)
+rotation = Vector3(0, 0, -1.2217)
+mesh = SubResource("BoxMesh_tick")
+
+[node name="EmptyLabel" type="Label3D" parent="Dial/Marks"]
+position = Vector3(-0.047, 0.02, 0)
+pixel_size = 0.0005
+shaded = true
+modulate = Color(0.75, 0.08, 0.05, 1)
+text = "E"
+font_size = 48
+outline_size = 0
+
+[node name="FullLabel" type="Label3D" parent="Dial/Marks"]
+position = Vector3(0.047, 0.02, 0)
+pixel_size = 0.0005
+shaded = true
+modulate = Color(0.1, 0.1, 0.1, 1)
+text = "F"
+font_size = 48
+outline_size = 0
+
+[node name="NeedlePivot" type="Node3D" parent="Dial"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.005)
+position = Vector3(0, 0, 0.018)
 
-[node name="Fill" type="MeshInstance3D" parent="GaugePivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("BoxMesh_fill")
+[node name="Needle" type="MeshInstance3D" parent="Dial/NeedlePivot"]
+position = Vector3(0, 0.036, 0)
+mesh = SubResource("BoxMesh_needle")
+
+[node name="Hub" type="MeshInstance3D" parent="Dial"]
+position = Vector3(0, 0, 0.019)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_hub")

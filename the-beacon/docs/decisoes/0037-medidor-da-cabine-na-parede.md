@@ -1,7 +1,7 @@
 # 0037 — Medidor do gerador de emergência na parede da cabine
 
 - **Data**: 2026-11
-- **Status**: aceita (substitui a 0035 só na posição do medidor da cabine)
+- **Status**: substituída por 0043
 
 ## Contexto
 A decisão 0035 pôs um `FuelGauge` no painel da alavanca, na cabine, para repetir o nível do gerador de emergência, e deixou a posição exata (parede, poste ou mesa) para o patrão decidir. O desenvolvedor escolheu a parede, ciente de que o patrão pode mudá-la de novo.

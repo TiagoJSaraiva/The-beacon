@@ -129,25 +129,28 @@ func test_pour_point_takes_aim_only_at_the_fuel_cap() -> void:
 func test_cabin_gauge_repeats_the_emergency_generator_fuel() -> void:
 	var runner := scene_runner(LIGHTHOUSE)
 	var lighthouse: Lighthouse = runner.scene()
-	var gauge_fill: Node3D = lighthouse.cabin_fuel_gauge.find_child("GaugePivot")
+	var gauge: FuelGauge = lighthouse.cabin_fuel_gauge
+	var needle: Node3D = gauge.find_child("NeedlePivot")
 	await runner.simulate_frames(2)
-	assert_float(gauge_fill.scale.y).is_equal_approx(
-		lighthouse.emergency_generator.state.fuel_ratio(), 0.01
+	assert_float(needle.rotation_degrees.z).is_equal_approx(
+		_needle_for(gauge, lighthouse.emergency_generator.state.fuel_ratio()), 0.5
 	)
 
 	lighthouse.emergency_generator.state.set_fuel_ratio(0.4)
 	await runner.simulate_frames(2)
-	assert_float(gauge_fill.scale.y).is_equal_approx(0.4, 0.01)
+	assert_float(needle.rotation_degrees.z).is_equal_approx(_needle_for(gauge, 0.4), 0.5)
 
-	# Despejar o galão no gerador de baixo sobe também o medidor de cima.
+	# Despejar o galão no gerador de baixo leva o ponteiro de cima para o lado do cheio.
 	lighthouse.jerrycan.state.amount = 5.0
 	lighthouse.emergency_generator.refuel_requested.emit()
 	await runner.simulate_frames(2)
-	assert_float(gauge_fill.scale.y).is_greater(0.4)
+	assert_float(needle.rotation_degrees.z).is_less(_needle_for(gauge, 0.4))
 
 	lighthouse.emergency_generator.state.fuel = 0.0
 	await runner.simulate_frames(2)
-	assert_float(gauge_fill.scale.y).is_less(0.01)
+	assert_float(needle.rotation_degrees.z).is_equal_approx(gauge.empty_degrees, 0.5)
+	# O medidor fica na mesa da cabine.
+	assert_bool(lighthouse.find_child("Desk").is_ancestor_of(gauge)).is_true()
 
 
 func test_ground_and_stair_lights_go_out_when_the_hose_bursts() -> void:
@@ -174,6 +177,11 @@ func test_ground_and_stair_lights_go_out_when_the_hose_bursts() -> void:
 	assert_int(_emissive_surfaces(lighthouse.main_generator)).is_equal(0)
 	# A cabine segue iluminada (o que acontece com ela sem combustível é pendência do patrão).
 	assert_bool(upper.all(func(light: Node) -> bool: return (light as Light3D).visible)).is_true()
+
+
+## Devolve o giro esperado do ponteiro para o nível dado.
+func _needle_for(gauge: FuelGauge, ratio: float) -> float:
+	return FuelGaugeRules.needle_degrees(ratio, gauge.empty_degrees, gauge.full_degrees)
 
 
 ## Conta as superfícies visíveis abaixo de `root` cujo material ativo brilha.
